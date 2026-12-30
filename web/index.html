@@ -2,229 +2,135 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>RST — the word game</title>
-  <meta name="description" content="Say a related word. Just not one that starts with R, S or T. Play online with friends or AI.">
-  <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14130F" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='12' fill='%231B1A17'/><text x='32' y='44' font-family='Georgia' font-size='34' text-anchor='middle' fill='%23F3EEE4'>a</text><path d='M14 50 L50 14' stroke='%23E4472B' stroke-width='5' stroke-linecap='round'/></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>RST: The Last Carriage</title>
+  <meta name="description" content="A multiplayer word game on the roof of a moving train. Say a related word that doesn't start with a banned letter, and jump to the next coach.">
+  <meta name="theme-color" content="#14181b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%2314181b'/><path d='M8 14h48v30H8z' fill='%234d6373'/><path d='M8 36h48v5H8z' fill='%23c4202f'/><path d='M13 20h10v10H13zM27 20h10v10H27zM41 20h10v10H41z' fill='%23e39a1f'/><path d='M6 50h52v4H6z' fill='%238d979c'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Big+Shoulders+Display:wght@500;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css">
+  <script type="importmap">{"imports": {"three": "/assets/vendor/three.module.min.js"}}</script>
+  <link rel="modulepreload" href="/assets/vendor/three.module.min.js">
 </head>
-<body>
-  <div class="grain" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <a class="brand" href="/" data-nav="home" aria-label="RST home">
-      <span class="brand-tiles"><b>R</b><b>S</b><b>T</b></span>
-      <span class="brand-word">the word game</span>
-    </a>
-    <div class="topbar-right">
-      <span id="roomChip" class="room-chip" hidden></span>
-      <button id="themeBtn" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
-      </button>
-    </div>
-  </header>
+<body data-view="home">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grade" aria-hidden="true"></div>
+  <div class="alarm-glow" id="alarmGlow" aria-hidden="true"></div>
+  <div id="tags" class="tags" aria-hidden="true"></div>
 
   <main id="app">
     <!-- HOME -->
-    <section id="view-home" class="view">
-      <div class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">A party game of quick associations</p>
-          <h1>Say a word that fits.<br><em>Just not</em> one that starts with
-            <span class="ban">R</span>, <span class="ban">S</span> or <span class="ban">T</span>.</h1>
-          <p class="lede">Take turns linking words — <i>ocean</i> → <i>wave</i> → <i>hello</i>.
-            Slip up, repeat, or freeze and you lose a life. Up to seven players, online,
-            with friends or AI opponents trained on how people actually associate words.</p>
-
-          <form id="nameForm" class="card join-card" autocomplete="off">
-            <label class="field">
-              <span>Your name</span>
-              <input id="nameInput" maxlength="18" placeholder="e.g. Priya" required>
-            </label>
-            <div class="join-row">
-              <button type="button" id="createBtn" class="btn btn-primary">Create a room</button>
-              <span class="or">or</span>
-              <div class="code-join">
-                <input id="codeInput" maxlength="5" placeholder="CODE" aria-label="Room code" autocapitalize="characters">
-                <button type="button" id="joinBtn" class="btn">Join</button>
-              </div>
-            </div>
-            <button type="button" id="soloBtn" class="btn btn-ghost">Practice solo against AI →</button>
-            <p id="homeError" class="error" role="alert"></p>
-          </form>
-        </div>
-
-        <div class="hero-demo" aria-hidden="true">
-          <div class="demo-stack">
-            <div class="demo-tile ok" style="--r:-4deg">ocean</div>
-            <div class="demo-arrow">↓</div>
-            <div class="demo-tile ok" style="--r:3deg">wave</div>
-            <div class="demo-arrow">↓</div>
-            <div class="demo-tile bad" style="--r:-2deg">surf<span class="stamp">NO&nbsp;S</span></div>
-            <div class="demo-arrow">↓</div>
-            <div class="demo-tile ok" style="--r:2deg">hello</div>
-          </div>
-        </div>
+    <section id="view-home" class="view home">
+      <div class="title">
+        <h1 aria-label="RST: The Last Carriage"><span class="logo" aria-hidden="true"><i>R</i><i>S</i><i>T</i></span><span class="sub" aria-hidden="true">The Last Carriage</span></h1>
+        <p class="tagline">One word closer to survival.</p>
       </div>
-
-      <div class="rules">
-        <div class="rule"><span class="rule-n">01</span><h3>Link it</h3><p>Your word has to relate to the last one. A neural model judges every link in milliseconds.</p></div>
-        <div class="rule"><span class="rule-n">02</span><h3>Dodge R, S, T</h3><p>Those three letters are off-limits as a first letter — or any three your host picks. Harder than it sounds under a ticking clock.</p></div>
-        <div class="rule"><span class="rule-n">03</span><h3>No repeats</h3><p>Every word counts once per game — <i>cat</i> and <i>cats</i> are the same word.</p></div>
-        <div class="rule"><span class="rule-n">04</span><h3>Last one standing</h3><p>Miss and you lose a life; the next player answers the same word. Bold links score extra.</p></div>
-      </div>
+      <form id="nameForm" class="departures" autocomplete="off">
+        <label class="ticket" for="nameInput"><span>Passenger</span><input id="nameInput" maxlength="18" placeholder="Your name" required></label>
+        <button type="button" id="createBtn" class="dep"><b>Create room</b><span>Up to seven on the roof</span></button>
+        <div class="dep dep-join"><label for="codeInput"><b>Join room</b></label><input id="codeInput" maxlength="5" placeholder="CODE" aria-label="Room code" autocapitalize="characters" spellcheck="false"><button type="button" id="joinBtn" class="go">Board</button></div>
+        <button type="button" id="soloBtn" class="dep"><b>Practice against AI</b><span>Two opponents, no waiting</span></button>
+        <button type="button" id="howBtn" class="dep"><b>How to play</b><span>Four rules</span></button>
+        <p id="homeError" class="error" role="alert"></p>
+      </form>
     </section>
 
     <!-- LOBBY -->
-    <section id="view-lobby" class="view" hidden>
-      <div class="lobby">
-        <div class="lobby-main">
-          <div class="code-banner card">
-            <div>
-              <p class="eyebrow">Room code</p>
-              <div id="bigCode" class="big-code"></div>
-            </div>
-            <div class="code-actions">
-              <button id="copyLink" class="btn">Copy invite link</button>
-              <span class="hint">Friends join at this page with the code.</span>
-            </div>
-          </div>
-
-          <div class="seats-head">
-            <h2>Players <span id="seatCount" class="muted"></span></h2>
-          </div>
-          <ul id="seatList" class="seat-list"></ul>
-          <div id="teamBoard" class="team-board" hidden></div>
-          <p id="teamHint" class="hint team-hint" hidden></p>
-
-          <div id="botPanel" class="card bot-panel">
-            <div class="bot-panel-head">
-              <h3>Add an AI player</h3>
-              <span class="hint">Fill empty seats. Pick how good they are.</span>
-            </div>
-            <div class="skill-picker" role="radiogroup" aria-label="AI skill">
-              <!-- filled by JS -->
-            </div>
-            <div class="skill-desc" id="skillDesc"></div>
-            <button id="addBotBtn" class="btn btn-primary">Add AI player</button>
+    <section id="view-lobby" class="view lobby" hidden>
+      <div class="station">
+        <div class="station-name"><span>Room</span><div id="bigCode" class="flaps" role="img"></div></div>
+        <button id="copyLink" class="btn">Copy invite link</button>
+      </div>
+      <div class="manifest">
+        <div class="manifest-head"><h2>On the platform</h2><span id="seatCount" class="num"></span></div>
+        <ul id="seatList" class="seat-list"></ul>
+        <div id="teamBoard" class="team-board" hidden></div>
+        <p id="teamHint" class="hint" hidden></p>
+        <div id="botPanel" class="bot-panel">
+          <div class="skill-picker" role="radiogroup" aria-label="AI skill"></div>
+          <button id="addBotBtn" class="btn">Add AI player</button>
+          <p class="hint" id="skillDesc"></p>
+        </div>
+      </div>
+      <aside class="rules" id="settingsCard">
+        <h2>Table rules</h2>
+        <p class="hint" id="hostHint"></p>
+        <div class="rules-scroll">
+          <div class="setting"><span>Mode</span><div class="seg" data-key="mode"><button data-v="solo">Every player</button><button data-v="teams">Teams</button></div></div>
+          <div class="setting" id="teamsSetting" hidden><span>Number of teams</span><div class="seg" data-key="teams"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+          <div class="setting" id="lifePoolSetting" hidden><span>Lives belong to</span><div class="seg" data-key="lifePool"><button data-v="player">Each player</button><button data-v="team">Whole team</button></div></div>
+          <div class="setting"><span id="livesLabel">Lives</span><div class="seg" data-key="lives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+          <div class="setting"><span>Turn timer</span><div class="seg" data-key="turnSeconds"><button data-v="8">8 s</button><button data-v="15">15 s</button><button data-v="25">25 s</button></div></div>
+          <div class="setting"><span>Judge</span><div class="seg" data-key="strictness"><button data-v="lenient">Lenient</button><button data-v="normal">Normal</button><button data-v="strict">Strict</button></div></div>
+          <div class="setting letters"><span>Banned letters</span>
+            <div class="letter-row"><div class="letter-pick" id="letterPick"><input maxlength="2" autocapitalize="characters" aria-label="Banned letter 1"><input maxlength="2" autocapitalize="characters" aria-label="Banned letter 2"><input maxlength="2" autocapitalize="characters" aria-label="Banned letter 3"></div>
+              <div class="block"><div class="block-meter"><i id="blockFill"></i></div><span id="blockLabel" class="hint"></span></div></div>
+            <div class="seg" id="letterPresets"><button data-set="rst">R S T</button><button data-set="xyz">Easy</button><button data-set="aei">Vowels</button><button data-set="cps">Brutal</button><button data-set="random">Random</button></div>
           </div>
         </div>
-
-        <aside class="lobby-side">
-          <div class="card settings" id="settingsCard">
-            <h3>Table rules</h3>
-            <div class="setting">
-              <span>Mode</span>
-              <div class="seg" data-key="mode">
-                <button data-v="solo">Every player</button><button data-v="teams">Teams</button>
-              </div>
-            </div>
-            <div class="setting" id="teamsSetting" hidden>
-              <span>Number of teams</span>
-              <div class="seg" data-key="teams">
-                <button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button>
-              </div>
-            </div>
-            <div class="setting" id="lifePoolSetting" hidden>
-              <span>Lives belong to</span>
-              <div class="seg" data-key="lifePool">
-                <button data-v="player">Each player</button><button data-v="team">Whole team</button>
-              </div>
-            </div>
-            <div class="setting">
-              <span>Turn timer</span>
-              <div class="seg" data-key="turnSeconds">
-                <button data-v="8">8s</button><button data-v="15">15s</button><button data-v="25">25s</button>
-              </div>
-            </div>
-            <div class="setting">
-              <span id="livesLabel">Lives</span>
-              <div class="seg" data-key="lives">
-                <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button>
-              </div>
-            </div>
-            <div class="setting">
-              <span>Judge</span>
-              <div class="seg" data-key="strictness">
-                <button data-v="lenient">Lenient</button><button data-v="normal">Normal</button><button data-v="strict">Strict</button>
-              </div>
-            </div>
-            <div class="setting">
-              <span>Banned letters</span>
-              <div class="seg seg-wrap" id="letterPresets">
-                <button data-set="rst">R S T</button><button data-set="xyz">Easy</button><button data-set="aei">Vowels</button><button data-set="cps">Brutal</button><button data-set="random">Random</button>
-              </div>
-              <div class="letter-pick" id="letterPick" aria-label="Banned letters">
-                <input maxlength="2" autocapitalize="characters" aria-label="Banned letter 1"><input maxlength="2" autocapitalize="characters" aria-label="Banned letter 2"><input maxlength="2" autocapitalize="characters" aria-label="Banned letter 3">
-              </div>
-              <div class="meter-row"><div class="block-meter"><i id="blockFill"></i></div><span id="blockLabel" class="hint"></span></div>
-            </div>
-            <p class="hint" id="hostHint"></p>
-          </div>
-          <button id="startBtn" class="btn btn-primary btn-xl">Start game</button>
-          <button id="leaveBtn" class="btn btn-ghost">Leave room</button>
-        </aside>
-      </div>
+        <button id="startBtn" class="btn btn-go">Start game</button>
+        <button id="leaveBtn" class="btn btn-quiet">Leave room</button>
+      </aside>
     </section>
 
     <!-- GAME -->
-    <section id="view-game" class="view" hidden>
-      <div class="table">
-        <div class="stage">
-          <div class="chain" id="chain"></div>
-          <div class="current">
-            <div class="banned-strip" id="bannedStrip" aria-label="Banned letters"></div>
-            <p class="eyebrow" id="turnLabel">—</p>
-            <div class="current-word" id="currentWord">—</div>
-            <div class="fuse"><div class="fuse-fill" id="fuse"></div></div>
-          </div>
-
-          <form id="moveForm" class="move-form" autocomplete="off">
-            <div class="move-input-wrap" id="moveWrap">
-              <input id="moveInput" maxlength="32" placeholder="Your word…" spellcheck="false" autocapitalize="none" enterkeyhint="send">
-              <span class="move-warn" id="moveWarn">Starts with a banned letter</span>
-            </div>
-            <button class="btn btn-primary" id="moveBtn">Play</button>
-          </form>
-          <p class="their-typing" id="typing"></p>
-          <button type="button" id="endBtn" class="btn btn-ghost end-btn" hidden>End game — leader on points wins</button>
-        </div>
-
-        <aside class="side">
-          <ul class="players" id="players"></ul>
-          <div class="feed card">
-            <h3>Moves</h3>
-            <ol id="feed"></ol>
-          </div>
-        </aside>
+    <section id="view-game" class="view game" hidden>
+      <header class="hud-l"><span class="logo small" aria-label="RST"><i>R</i><i>S</i><i>T</i></span><div class="where"><span id="roomChip"></span><span id="turnNo"></span></div></header>
+      <div class="clock" id="clock"><div class="digits num" id="digits" aria-hidden="true">00.0</div><div class="turn-name" id="turnLabel" aria-live="polite"></div></div>
+      <aside class="hud-r"><ul class="players" id="players"></ul></aside>
+      <div class="notice" id="spectate" hidden></div>
+      <div class="dock" id="dock">
+        <div class="word-row"><div class="flaps word" id="currentWord" role="img" aria-live="polite"></div></div>
+        <form id="moveForm" class="move" autocomplete="off">
+          <div class="banned" id="bannedStrip"></div>
+          <div class="move-wrap" id="moveWrap"><input id="moveInput" maxlength="32" aria-label="Your word" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="send"><span class="move-warn" id="moveWarn" role="status"></span></div>
+          <button class="btn btn-go" id="moveBtn">Jump</button>
+        </form>
+        <div class="line"><button type="button" id="logBtn" class="btn btn-quiet" aria-expanded="false" aria-controls="log">Moves</button><div class="map" id="map" role="img"></div></div>
       </div>
+      <aside class="log" id="log" hidden><div class="log-head"><h2>Moves</h2><button type="button" class="icon" id="logClose" aria-label="Close moves"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><ol id="feed"></ol></aside>
     </section>
 
     <!-- OVER -->
-    <section id="view-over" class="view" hidden>
-      <div class="over">
-        <p class="eyebrow">Game over</p>
-        <h1 id="winnerLine"></h1>
-        <div class="final-chain" id="finalChain"></div>
-        <ol class="standings" id="standings"></ol>
-        <div class="over-actions">
-          <button id="againBtn" class="btn btn-primary btn-xl">Back to lobby</button>
-          <button id="homeBtn" class="btn btn-ghost">Leave</button>
-        </div>
+    <section id="view-over" class="view over" hidden>
+      <div class="winner"><p id="winnerHow"></p><h1 id="winnerLine"></h1></div>
+      <div class="arrivals">
+        <div class="board"><table><thead><tr><th>Rank</th><th>Passenger</th><th>Points</th><th title="Accepted words: one coach each">Coaches crossed</th><th>Missed</th><th>Best streak</th><th>Lives left</th></tr></thead><tbody id="standings"></tbody></table></div>
+        <details><summary>Every word played</summary><p id="finalChain"></p></details>
+        <div class="over-actions"><button id="againBtn" class="btn btn-go">Play again</button><button id="lobbyBtn" class="btn">Return to lobby</button><button id="homeBtn" class="btn btn-quiet">Leave room</button><span class="hint" id="overHint"></span></div>
       </div>
     </section>
   </main>
 
+  <div class="controls">
+    <button id="muteBtn" class="icon" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16 9q3 3 0 6M18.5 6.5q6 5.500 0 11"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+    <button id="menuBtn" class="icon" aria-label="Settings" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9M15 4v6M9 14v6"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <label>Volume<input type="range" id="volume" min="0" max="1" step=".05"></label>
+      <div class="setting"><span>Graphics</span><div class="seg" id="qualitySeg"><button data-q="auto">Auto</button><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
+      <button type="button" class="btn" id="menuHow">How to play</button>
+      <button type="button" class="btn" id="endBtn" hidden>End game now</button>
+      <button type="button" class="btn btn-quiet" id="menuLeave" hidden>Leave room</button>
+      <p class="hint" id="modelTag"></p>
+    </div>
+  </div>
+
+  <dialog id="how"><h2>How to play</h2>
+    <ol>
+      <li><b>Link the word.</b> On your turn, type a word related to the one on the board. A neural model judges the link.</li>
+      <li><b>Avoid three letters.</b> Your word can't start with R, S or T, or whichever three the host picked.</li>
+      <li><b>No repeats.</b> Each word works once per game. <i>Cat</i> and <i>cats</i> count as the same word.</li>
+      <li><b>Stay on the train.</b> A good word jumps you one coach forward. A bad word or an empty clock throws you off and costs a life. The last one left wins, however many coaches they crossed.</li>
+    </ol>
+    <p class="hint">Each good word also cuts the clock by 4%, down to 4 seconds.</p>
+    <form method="dialog"><button class="btn btn-go">Got it</button></form>
+  </dialog>
+  <dialog id="confirm"><h2>End the game for everyone?</h2><p>Whoever leads on points wins.</p><form method="dialog"><button class="btn btn-go" value="yes">End game</button><button class="btn" value="no">Keep playing</button></form></dialog>
+
+  <div class="doors" id="doors" aria-hidden="true"><i></i><i></i></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer class="foot">
-    <span>RST · associations judged by a neural model trained on human word-association data</span>
-    <span id="modelTag" class="mono"></span>
-  </footer>
   <script src="/assets/app.js" type="module"></script>
 </body>
 </html>

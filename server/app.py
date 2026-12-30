@@ -9,7 +9,6 @@ import hashlib
 import json
 import os
 import time
-from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -237,6 +236,17 @@ async def _startup():
     asyncio.create_task(reaper())
 
 
+def _asset_version() -> str:
+    h = hashlib.sha1()
+    for f in sorted(p for p in (WEB / "assets").rglob("*") if p.is_file()):
+        h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
+# The whole assets folder is served under a content-hashed prefix. Modules import each
+# other by relative path, so every file they pull in is versioned along with the page.
+ASSETS = f"/assets-{_asset_version()}"
+app.mount(ASSETS, StaticFiles(directory=WEB / "assets"), name="assets-versioned")
 app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
 
@@ -244,19 +254,5 @@ app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 def spa(path: str):
     # Browsers must revalidate the page, and asset URLs carry a content hash, so a
     # deploy shows up on the next load instead of whenever a cache decides to expire.
-    return HTMLResponse(_index_html(), headers={"Cache-Control": "no-cache"})
-
-
-def _asset_version() -> str:
-    h = hashlib.sha1()
-    for f in sorted((WEB / "assets").glob("*")):
-        h.update(f.read_bytes())
-    return h.hexdigest()[:10]
-
-
-@lru_cache(maxsize=1)
-def _index_html() -> str:
-    v = _asset_version()
-    html = (WEB / "index.html").read_text()
-    return (html.replace('/assets/style.css"', f'/assets/style.css?v={v}"')
-                .replace('/assets/app.js"', f'/assets/app.js?v={v}"'))
+    html = (WEB / "index.html").read_text().replace('"/assets/', f'"{ASSETS}/')
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})

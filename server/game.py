@@ -52,6 +52,10 @@ class Player:
     lives: int = 3
     score: int = 0
     misses: int = 0
+    words: int = 0        # accepted words this game = coaches crossed
+    streak: int = 0
+    best_streak: int = 0
+    look: int = 0         # which passenger model clients draw (unique per room)
     team: int | None = None
     connected: bool = True
     away_since: float | None = None
@@ -65,7 +69,12 @@ class Player:
         return {"id": self.id, "name": self.name, "isBot": self.is_bot,
                 "difficulty": self.difficulty, "lives": self.lives,
                 "score": self.score, "misses": self.misses, "team": self.team,
+                "words": self.words, "bestStreak": self.best_streak, "look": self.look,
                 "connected": self.connected}
+
+    def reset(self, lives: int):
+        self.lives, self.score, self.misses = lives, 0, 0
+        self.words = self.streak = self.best_streak = 0
 
 
 @dataclass
@@ -91,10 +100,11 @@ class Move:
     ok: bool
     reason: str | None = None
     score: float | None = None
+    n: int = 0  # 1-based position in this game's history, so clients can spot repeats
     t: float = field(default_factory=time.time)
 
     def public(self) -> dict:
-        return {"playerId": self.player_id, "word": self.word, "ok": self.ok,
+        return {"n": self.n, "playerId": self.player_id, "word": self.word, "ok": self.ok,
                 "reason": self.reason,
                 "score": None if self.score is None else round(self.score, 3)}
 
@@ -115,6 +125,7 @@ class Room:
         self.turn_deadline: float | None = None
         self.turn_length: float = 0.0
         self.turn_no = 0
+        self.game_no = 0  # bumps on every start, so clients can tell rematches apart
         self.winner_id: str | None = None
         self.ended_by: str | None = None  # "last" (one survivor) | "host" (ended early)
         self.paused = False  # every human dropped mid-game; resumes when one returns
@@ -136,6 +147,7 @@ class Room:
             raise GameError("Game already started.")
         p = Player(id=secrets.token_hex(4), name=name[:18], is_bot=is_bot,
                    difficulty=difficulty, lives=self.settings.lives)
+        p.look = min(set(range(MAX_PLAYERS)) - {q.look for q in self.players})
         if self.teams_mode:
             p.team = self._smallest_team()
         self.players.append(p)
@@ -242,6 +254,7 @@ class Room:
 
     def _lose_life(self, p: Player):
         p.misses += 1
+        p.streak = 0
         if self.shared_lives:
             self.team_lives[p.team] -= 1
         else:
@@ -316,12 +329,13 @@ class Room:
             if len(self.active_teams()) < 2:
                 raise GameError("Put players in at least two teams.")
         self.phase = "playing"
+        self.game_no += 1
         self.paused = False
         self.chain, self.history, self.used = [], [], set()
         self.winner_id = self.winner_team = None
         self.ended_by = None
         for p in self.players:
-            p.lives, p.score, p.misses = self.settings.lives, 0, 0
+            p.reset(self.settings.lives)
         seed = self.model.random_seed_word(self.settings.banned)
         self.chain.append(Move(player_id="seed", word=seed, ok=True))
         self.used.add(self.model.normalize(seed))
@@ -345,15 +359,22 @@ class Room:
         word = (raw or "").strip().lower()
         ok, reason, score = self.validate(word)
         move = Move(player_id=pid, word=word or "…", ok=ok, reason=reason, score=score)
-        self.history.append(move)
+        self._record(move)
         if ok:
             self.chain.append(move)
             self.used.add(self.model.normalize(word))
+            cur.words += 1
+            cur.streak += 1
+            cur.best_streak = max(cur.best_streak, cur.streak)
             left = max(0.0, (self.turn_deadline or 0) - time.time())
             cur.score += BASE_POINTS + round(SPEED_POINTS * min(1.0, left / max(0.1, self.turn_length)))
         else:
             self._lose_life(cur)
         await self._advance(last_move=move)
+
+    def _record(self, move: Move):
+        self.history.append(move)
+        move.n = len(self.history)
 
     def validate(self, word: str) -> tuple[bool, str | None, float | None]:
         if not word or not word.isalpha():
@@ -383,7 +404,7 @@ class Room:
             cur = self.current
             self._lose_life(cur)
             move = Move(player_id=cur.id, word="⏱", ok=False, reason="time's up")
-            self.history.append(move)
+            self._record(move)
             await self._advance(last_move=move)
 
     def _set_team_turn(self, team: int):
@@ -481,7 +502,7 @@ class Room:
         self.phase = "lobby"
         self.players = [p for p in self.players if p.connected or p.is_bot]
         for p in self.players:
-            p.lives, p.score, p.misses = self.settings.lives, 0, 0
+            p.reset(self.settings.lives)
         self.chain, self.history = [], []
         self.winner_id = self.winner_team = self.ended_by = None
         self.team_lives, self.team_ptr = {}, {}
@@ -494,6 +515,7 @@ class Room:
         return {
             "code": self.code,
             "phase": self.phase,
+            "gameNo": self.game_no,
             "hostId": self.host_id,
             "players": [p.public() for p in self.players],
             "settings": self.settings.public(),

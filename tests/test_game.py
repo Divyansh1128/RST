@@ -255,6 +255,27 @@ def test_scoring_is_base_plus_speed_bonus():
     run(go())
 
 
+def test_words_streaks_and_move_numbers():
+    async def go():
+        room, (a, b) = make_room()
+        assert {a.look, b.look} == {0, 1}
+        await room.start()
+        first = room.current
+        await room.submit(first.id, "wave")
+        await room.submit(room.current.id, "piano")
+        await room.submit(first.id, "hello")
+        snap = room.snapshot()
+        assert [m["n"] for m in snap["history"]] == [1, 2, 3]
+        assert snap["gameNo"] == 1
+        assert (first.words, first.best_streak) == (2, 2)
+        await room.submit(room.current.id, "goodbye")
+        await room.submit(first.id, "piano")
+        assert (first.words, first.streak, first.best_streak) == (2, 0, 2)
+        await room.end_game(); await room.back_to_lobby()
+        assert first.words == first.best_streak == 0
+    run(go())
+
+
 def make_team_room(sizes):
     room = Room("ABCDE", FakeModel(), _noop)
     room.update_settings({"mode": "teams", "teams": len(sizes)})

@@ -1,4 +1,8 @@
-# RST — the word game
+# RST: The Last Carriage
+
+A multiplayer word game played on the roof of a moving train: every accepted word jumps your
+passenger one coach forward, every miss throws them off. Coaches crossed are for show and stats;
+the winner is still decided by the rules below.
 
 Players take turns saying a word **related to the previous word**. The catch: the word may
 **not start with R, S or T**, and no word can be used twice (`cat` and `cats` count as the
@@ -81,7 +85,14 @@ and as the baseline the trained model is compared against.
 
 ```
 server/   FastAPI + WebSocket rooms (game.py rules, bots.py AI players, nlp.py model)
-web/      the site — plain HTML/CSS/JS, no build step
+web/      the site — plain HTML/CSS/JS modules, no build step
+  assets/app.js        screens, HUD, input
+  assets/net.js        room socket, reconnection
+  assets/director.js   server state -> animations (the only link between rules and stage)
+  assets/audio.js      all sound, synthesised with Web Audio
+  assets/stage/        3D scene: stage (camera, quality), world, train, character, motion;
+                       flat.js is the 2D fallback without WebGL 2 (preview it with /?flat)
+  assets/vendor/       Three.js r170 (MIT)
 notebooks/ Colab training notebook (+ its generator script)
 tests/    pytest for the game rules
 ```
