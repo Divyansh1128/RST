@@ -39,6 +39,8 @@ export const audio = {
       land() { T._thud(n, 78, .55 * k, .16); T._hit(n, 480, .26 * k, .14, 3); for (const f of [311, 467, 742]) T._tone(n, f, .025 * k, .5, "triangle"); },
       slip() { const f = T._hit(n, 2400, .16 * k, .42, 6); f.frequency.exponentialRampToValueAtTime(700, n + .4); },
       fall() { T.whoosh(.2 * k); T._tone(n, 190, .1 * k, .9, "sine", 48); },
+      gust() { const f = T._hit(n, 260, .34 * k, 1.25, .9); f.frequency.exponentialRampToValueAtTime(1900, n + .55); f.frequency.exponentialRampToValueAtTime(320, n + 1.25); const h = T._hit(n + .1, 1400, .07 * k, 1, 9); h.frequency.exponentialRampToValueAtTime(2600, n + .6); h.frequency.exponentialRampToValueAtTime(900, n + 1.1); },
+      hero() { T._thud(n, 58, .8 * k, .28); T._hit(n, 340, .34 * k, .2, 2); for (const f of [208, 311, 523]) T._tone(n, f, .035 * k, .8, "triangle"); },
       respawn() { T._hit(n, 1200, .1 * k, .06, 4); T._thud(n + .12, 120, .16 * k, .06); T._hit(n + .3, 900, .09 * k, .05, 4); },
       eliminated() { T._tone(n, 73, .3, 2.2, "sine", 55); T._tone(n + .02, 109, .11, 1.8, "triangle", 82); T._hit(n, 200, .2, .9, .8, "lowpass"); },
       wrong() { T._tone(n, 155, .13, .16, "square"); T._tone(n + .13, 116, .13, .26, "square"); },

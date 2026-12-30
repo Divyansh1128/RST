@@ -15,6 +15,8 @@ const SHOTS = {
   tense:    [V(-3.7, 1.9, 8.8), V(.7, 1.25, 0), 35],
   jump:     [V(-6.0, 2.3, 11.4), V(2.7, 1.2, 0), 39],
   fall:     [V(-3.2, 2.1, 12.6), V(-2.2, .1, .8), 39],
+  gust:     [V(-3.6, 2.7, 13.4), V(-.7, 1.9, .3), 40],
+  hero:     [V(-2.6, 1.0, 7.4), V(.5, 1.0, 0), 34],
   wide:     [V(-13, 5.2, 16), V(4.5, .4, 0), 40],
   over:     [V(-6.6, .55, 9.4), V(1.7, 1.45, -.4), 40],
 };
@@ -32,7 +34,7 @@ export class Stage {
     this.scene.environment = this._env(); this.world.onThunder = () => onEvent("thunder");
     this.speed = 0; this.speedTo = 30; this.focus = V(0, 0, 0); this.camPos = V(-12, 4, 14); this.look = V(0, 0, 0); this.fov = 36; this.t = 0; this.alarm = 0; this.dawn = 0; this.dawnTo = 0; this.inset = { l: 0, r: 0, t: 0, b: 0 }; this.insetNow = { ...this.inset };
     this.mode = "home"; this.active = null; this.hold = 0; this.holdShot = null; this.frames = 0; this.acc = 0; this.last = performance.now();
-    this.marker = this._marker(); this.scene.add(this.marker);
+    this.marker = this._marker(); this.scene.add(this.marker); this.wisps = this._wisps(); this.ring = this._ring(); this.scene.add(this.wisps, this.ring); this.jolt = 0;
     this.onLost = e => { e.preventDefault(); this.lost = true; }; canvas.addEventListener("webglcontextlost", this.onLost); canvas.addEventListener("webglcontextrestored", () => { this.lost = false; });
     this.resize(); addEventListener("resize", this._rs = () => this.resize());
     document.fonts?.load("800 100px 'Big Shoulders Display'").then(() => this.train.retexture()).catch(() => {});
@@ -50,6 +52,19 @@ export class Stage {
     for (let i = 0; i < 4; i++) { const a = new THREE.Mesh(new THREE.RingGeometry(.44, .53, 14, 1, i * Math.PI / 2 + .22, Math.PI / 2 - .44).rotateX(-Math.PI / 2), m); g.add(a); } g.mat = m; g.visible = false; return g;
   }
 
+  // Streaks of wind that wrap round whoever is being carried, and a ring of spray on landing.
+  _wisps() {
+    const n = 34, S = 7, l = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * S * 6), 3)), new THREE.LineBasicMaterial({ color: 0xc6d8e0, transparent: true, opacity: 0, depthWrite: false }));
+    l.frustumCulled = false; l.visible = false; l.who = null; l.n = n; l.S = S; return l;
+  }
+  _ring() { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xc6d8e0, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.age = 1; return m; }
+  _impact(a) { this.ring.position.set(a.pos.x, a.pos.y + .06, a.pos.z); this.ring.age = 0; if (!this.calm) this.jolt = 1; }
+  _gust(dt) {
+    const l = this.wisps, c = l.who?.centre, m = l.material; m.opacity = damp(m.opacity, c ? .5 : 0, c ? 7 : 9, dt); l.visible = m.opacity > .01; if (c) l.position.copy(c); else l.who = null;
+    if (l.visible) { const p = l.geometry.attributes.position, A = p.array; let i = 0; for (let k = 0; k < l.n; k++) { const h = k * .618 % 1, r = .55 + h * 1.1, y = (k / l.n - .5) * 2.6, a0 = k * 2.4 + this.t * (7 + h * 4); for (let s = 0; s < l.S; s++) for (const q of [s, s + 1]) { const a = a0 + q * .13; A[i++] = Math.cos(a) * r - .35 * y; A[i++] = y + q * .035; A[i++] = Math.sin(a) * r; } } p.needsUpdate = true; }
+    const g = this.ring; if (g.visible = g.age < 1) { g.age += dt * 2.2; const u = min(1, g.age); g.scale.setScalar(.3 + 1.5 * (1 - (1 - u) ** 2)); g.material.opacity = .55 * (1 - u); } this.jolt = damp(this.jolt, 0, 9, dt);
+  }
+
   resize() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.w = w; this.h = h;
     this.r.setPixelRatio(min(devicePixelRatio || 1, [1, 1.35, 1.75][this.q])); this.r.setSize(w, h, false);
@@ -62,7 +77,7 @@ export class Stage {
   _actor(p) {
     let a = this.actors.get(p.id);
     if (a && a.look !== p.look) { a.dispose(); this.actors.delete(p.id); a = null; }
-    if (!a) { a = new Actor(p.look, p.look % SLOTS.length, p.look * 1.37 + .4); a.id = p.id; a.on = (e, who) => this.onEvent(e, who.id, this._near(who)); this.scene.add(a.root); this.actors.set(p.id, a); a.fresh = true; }
+    if (!a) { a = new Actor(p.look, p.look % SLOTS.length, p.look * 1.37 + .4); a.id = p.id; a.on = (e, who) => { if (e === "gust") this.wisps.who = who; if (e === "dive" && this.holdId === who.id && this.t < this.hold) this.follow(who.id, "hero", 1.35); if (e === "hero") this._impact(who); this.onEvent(e, who.id, this._near(who)); }; this.scene.add(a.root); this.actors.set(p.id, a); a.fresh = true; }
     return a;
   }
   _near(a) { return clamp(1 - Math.abs(a.pos.x - this.focus.x) / 26); }
@@ -107,7 +122,7 @@ export class Stage {
   coachOf(id) { const a = this.actors.get(id); return a ? a.coach + a.queue.filter(q => q[0] === "advance").length + (a.scriptName === "advance" && !a.air && a.state !== "land" && a.state !== "walk" ? 1 : 0) : 0; }
   busy(id) { return !!this.actors.get(id)?.busy; }
   advance(id) { const a = this.actors.get(id); if (!a || a.gone) return; a.fast = this.calm ? 1.6 : 1.12; a.play("advance"); this.follow(id, "jump", 2.0); }
-  fall(id, { quick = false, out = false, aside = false } = {}) { const a = this.actors.get(id); if (!a || a.gone) return; a.fast = 1.1; a.play("fall", quick, out); if (!aside) this.follow(id, "fall", out ? 2.3 : 1.7); }
+  fall(id, { quick = false, out = false, aside = false } = {}) { const a = this.actors.get(id); if (!a || a.gone) return; a.fast = 1.1; if (out) a.play("fall", quick); else a.play("rescue", quick, this.calm); if (!aside) this.follow(id, out ? "fall" : "gust", out ? 2.3 : this.calm ? 1.2 : 2.9); }
   follow(id, shot, secs) { this.hold = this.t + secs; this.holdShot = shot; this.holdId = id; }
   shoot(shot, secs) { this.hold = this.t + secs; this.holdShot = shot; this.holdId = null; }
   setActive(id, { mine = false } = {}) { this.active = id; if (mine) this.hold = Math.min(this.hold, this.t + 1.1); }
@@ -125,7 +140,7 @@ export class Stage {
   /** Screen position of a point above someone's head, in CSS pixels. */
   project(id, lift = 0) {
     const a = this.actors.get(id); if (!a || !a.root.visible) return null;
-    const v = this._pv ??= V(0, 0, 0); v.set(a.pos.x, a.pos.y + 1.98 + lift, a.pos.z).project(this.cam);
+    const v = this._pv ??= V(0, 0, 0); if (a.centre) v.copy(a.centre).setY(a.centre.y + 1.1 + lift); else v.set(a.pos.x, a.pos.y + 1.98 + lift, a.pos.z); v.project(this.cam);
     if (v.z > 1 || Math.abs(v.x) > 1.08) return null; return { x: (v.x + 1) / 2 * this.w, y: (1 - v.y) / 2 * this.h, z: v.z };
   }
 
@@ -139,7 +154,7 @@ export class Stage {
     if (this.mode === "home") this._demo(dt);
     for (const a of [...this.actors.values(), ...this.demo, ...this.leaving]) a.update(dt, { wind, sway: i => this.train.sway(i, this.t, this.speed) });
     for (const a of this.leaving) if (!a.busy) { a.dispose(); this.leaving.delete(a); }
-    this._camera(dt);
+    this._gust(dt); this._camera(dt);
     this.train.setFocus(this.focus.x / COACH.PITCH); this.train.update(this.t, this.speed, this.alarm);
     this.world.update(dt, { speed: this.speed, focusX: this.focus.x, camera: this.cam, alarm: this.alarm, dawn: this.dawn, calm: this.calm });
     const m = this.actors.get(this.active); this.marker.visible = !!m && m.root.visible && !m.air && this.mode === "roof";
@@ -154,7 +169,7 @@ export class Stage {
     if (this.mode === "home") { shot = "home"; tx = this.demoX ?? 0; }
     else if (this.mode === "platform") { shot = "platform"; tx = 0; ty = COACH.FLOOR; tz = 3.6; }
     else if (this.mode === "over") { shot = "over"; if (this.stars?.length) tx = this.stars.reduce((s, a) => s + a.pos.x, 0) / this.stars.length; }
-    else { if (held) shot = this.holdShot; else if (this.alarm > 0 && !this.calm) shot = "tense"; if (who && who.root.visible !== false || who?.scriptName === "fall") tx = who.pos.x; else if (who) tx = who.slotX(); if (shot === "fall" && who) tx = who.slotX(); }
+    else { if (held) shot = this.holdShot; else if (this.alarm > 0 && !this.calm) shot = "tense"; if (who && who.root.visible !== false || who?.scriptName === "fall") tx = who.pos.x; else if (who) tx = who.slotX(); if ((shot === "fall" || shot === "gust" || shot === "hero") && who) tx = who.slotX(); }
     const cut = this.snapCam; this.snapCam = false; if (cut) dt = 10; const k = 1, [off, look, fov] = SHOTS[shot], far = Math.abs(tx - this.focus.x) > 40;
     this.focus.x = far ? tx : damp(this.focus.x, tx, (shot === "jump" ? 5 : 3.4) * k, dt); this.focus.y = damp(this.focus.y, ty, 1.7 * k, dt); this.focus.z = damp(this.focus.z, tz, 1.7 * k, dt);
     for (const s of ["l", "r", "t", "b"]) this.insetNow[s] = damp(this.insetNow[s], this.inset[s], 5 * k, dt);
@@ -162,9 +177,9 @@ export class Stage {
     let scale = max(1, 1.42 / asp) ** .8 * (this.h / fh) ** .55; if (this.mode === "platform") scale *= max(.86, (this.lobbyWidth || 0) / 7.6 * max(1, 1.5 / asp)); if (this.mode === "over" && this.stars?.length > 1) scale *= 1.2;
     const drift = this.calm ? 0 : 1, T = this.t, wantP = this._a ??= V(0, 0, 0), wantL = this._b ??= V(0, 0, 0);
     wantP.copy(off).multiplyScalar(scale); if (this.mode !== "platform") { wantP.x += Math.sin(T * .13) * .9 * drift; wantP.y += Math.sin(T * .17) * .25 * drift; } wantL.copy(look);
-    const kk = (shot === "tense" ? 1.3 : shot === "wide" ? 1.4 : 2.3) * k; this.camPos.lerp(wantP, cut ? 1 : 1 - Math.exp(-kk * dt)); this.look.lerp(wantL, cut ? 1 : 1 - Math.exp(-kk * dt)); this.fov = damp(this.fov, fov, 2.3 * k, dt);
+    const kk = (shot === "hero" ? 4.2 : shot === "tense" ? 1.3 : shot === "wide" ? 1.4 : 2.3) * k; this.camPos.lerp(wantP, cut ? 1 : 1 - Math.exp(-kk * dt)); this.look.lerp(wantL, cut ? 1 : 1 - Math.exp(-kk * dt)); this.fov = damp(this.fov, fov, 2.3 * k, dt);
     const sh = drift * this.speed / 30 * .011 * (1 + this.alarm * .8);
-    this.cam.position.set(this.focus.x + this.camPos.x, max(this.focus.y + this.camPos.y, COACH.GROUND + .9) + (Math.sin(T * 31) + Math.sin(T * 47.3)) * sh, this.focus.z + this.camPos.z);
+    this.cam.position.set(this.focus.x + this.camPos.x, max(this.focus.y + this.camPos.y, COACH.GROUND + .9) + (Math.sin(T * 31) + Math.sin(T * 47.3)) * sh + Math.sin(T * 60) * .07 * this.jolt, this.focus.z + this.camPos.z);
     this._l ??= V(0, 0, 0); this._l.copy(this.look).add(this.focus); this._l.y += Math.sin(T * 27) * sh * .5; this.cam.lookAt(this._l);
     this.cam.fov = this.fov; this.cam.aspect = this.w / this.h; this.cam.setViewOffset(this.w, this.h, (I.r - I.l) / 2, (I.b - I.t) / 2, this.w, this.h); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
   }

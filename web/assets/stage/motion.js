@@ -54,10 +54,15 @@ export const POSES = {
     set("hips", -.12 * e, .2 * sin(w * .3), .1 * sin(w * .4)); set("spine", -.22 * e, 0, .22 * sin(w * .45)); set("chest", -.12 * e, .2 * sin(w * .5)); set("head", .28 * e, .25 * sin(w * .3)); arms(-1.7 + sin(w) * 1.0, 1.05 + cos(w) * .5, -.4, -1.7 + sin(w + 2.4) * 1.0, 1.05 + cos(w + 2.4) * .5, -.4);
   },
   fall(t, { k }) { const w = t * 8; legs(-.8 + sin(w) * .4, 1.0 + sin(w * 1.2) * .3, -.1 - sin(w) * .5, .8 + cos(w) * .4, .25); set("spine", -.3); set("chest", -.15, .2 * sin(w * .6)); set("head", .2); arms(-2.2 + sin(w * 1.3) * .5, .9, -.5, -2.0 + cos(w * 1.2) * .5, 1.0, -.6); },
+  // Caught by the wind: spread out and riding it, then one knee up and a fist leading the dive.
+  gust(t) { const w = t * 7; legs(.25 + sin(w) * .12, .55, .5 - sin(w) * .12, .8, .2); set("spine", -.32); set("chest", -.2, .12 * sin(w * .7)); set("head", -.2); arms(-.5 + sin(w * 1.1) * .15, 1.45, -.25, -.5 - sin(w * 1.1) * .15, 1.45, -.25); },
+  dive() { legs(-1.35, 1.7, .35, .5, .08); set("hips", .3); set("spine", .25); set("head", -.45); arms(1.0, .6, -.3, -2.3, .2, -.3); },
+  // Three-point landing, held for a beat, then up. k: 0 down, 1 standing.
+  hero(t, { k }) { const d = 1 - k; P[RY] -= LEG * .5 * d; legs(-1.5 * d, 1.55 * d, .12 * d, 1.7 * d, .1 + .14 * d); set("hips", .3 * d); set("spine", .72 * d); set("chest", .2 * d, -.2 * d); set("neck", -.2 * d); set("head", -.62 * d); arms(1.0 * d, .16 + .85 * d, -.2 * d - .1, -1.2 * d, .16, -.1 * k); },
   climb(t, { k }) { const u = smooth(k), a = 1.25 * sin(min(1, u * 1.25) * PI) + .05; squat(a * .8); legs(-a * 1.35, a * 1.95, -a * .45, a * 1.6, .1); set("spine", .75 * (1 - u) + .1); set("hips", .35 * (1 - u)); set("head", -.6 * (1 - u)); arms(lerp(-2.7, -.1, u), .2, lerp(-.5, -.4, u), lerp(-2.6, -.1, u), .2, lerp(-.45, -.4, u)); },
   victory(t, { seed }) { const w = t * 5.2, h = max(0, sin(w)); squat(.12 + .2 * (1 - h)); legs(-.2, .42, -.1, .38, .13); P[RY] += h * .02; set("spine", -.1); set("chest", -.14, .12 * sin(w * .5)); set("head", -.28); arms(-2.75 - .15 * h, .22 + .1 * h, -.35 - .5 * (1 - h), seed % 2 ? -2.7 : -.35, seed % 2 ? .25 : .6, seed % 2 ? -.4 - .4 * (1 - h) : -1.8); },
 };
-const RATE = { idle: 9, wait: 7, walk: 24, run: 34, prep: 20, air: 17, land: 30, stumble: 18, fall: 15, climb: 18, victory: 9 };
+const RATE = { idle: 9, wait: 7, walk: 24, run: 34, prep: 20, air: 17, land: 30, stumble: 18, fall: 15, gust: 9, dive: 14, hero: 26, climb: 18, victory: 9 };
 
 export const SLOTS = [-4.3, -2.85, -1.4, .05, 1.5, 2.95, 4.4];
 const SLOT_Z = [.55, -.1, .7, .05, .6, -.05, .65];
@@ -72,7 +77,7 @@ export class Actor {
   slotX(c = this.coach) { return coachX(c) + SLOTS[this.slot]; }
   get slotZ() { return SLOT_Z[this.slot]; }
   get busy() { return !!this.script || this.queue.length > 0; }
-  clear() { this.queue.length = 0; this.script = null; this.tilt = 0; this.root.rotation.set(0, this.yaw, 0); }
+  clear() { this.queue.length = 0; this.script = null; this.tilt = 0; this.centre = null; this.root.rotation.set(0, this.yaw, 0); }
   homeOnRoof(c) { this.clear(); this.coach = c; this.onPlatform = false; this.gone = false; this.root.visible = true; this.pos.set(this.slotX(c), roofY(this.slotZ), this.slotZ); this.state = "idle"; this.yawTo = IDLE_YAW + (this.seed % 1 - .5) * .5; this.air = false; this.first = true; }
   homeOnPlatform(x, z, yaw) { this.clear(); this.onPlatform = true; this.gone = false; this.root.visible = true; this.pos.set(x, COACH.FLOOR - .1, z); this.state = "wait"; this.yawTo = yaw; this.first = true; }
   vanish() { this.clear(); this.gone = true; this.root.visible = false; }
@@ -97,16 +102,33 @@ export class Actor {
     if (this.queue[0]?.[0] === "advance") return;
     yield* this.walkTo(this.slotX(), this.slotZ, IDLE_YAW + (this.seed % 1 - .5) * .5);
   }
-  // Slip, stagger to the near edge, go over. Out of sight before the ground: never graphic.
-  *fall(quick, out) {
-    let t = 0, dt = 0; const x0 = this.pos.x, z0 = this.pos.z, D = quick ? .5 : .85; this.yawTo = .25; this.on?.("slip", this);
+  *stagger(D) {
+    let t = 0, dt = 0; const x0 = this.pos.x, z0 = this.pos.z; this.yawTo = .25; this.on?.("slip", this);
     while (t < D) { dt = yield; t += dt; const u = t / D; this.state = "stumble"; this.params.k = u; this.pos.z = lerp(z0, COACH.W / 2 + .05, u * u); this.pos.x = x0 - .9 * u * u; this.pos.y = roofY(min(this.pos.z, COACH.W / 2)); this.tilt = .5 * u * u; }
-    let vy = 1.4, vx = -1.5, vz = 2.3; t = 0; this.air = true; this.on?.("fall", this);
+  }
+  // Last life gone: over the edge. Out of sight before the ground, never graphic.
+  *fall(quick) {
+    yield* this.stagger(quick ? .5 : .85);
+    let t = 0, dt = 0, vy = 1.4, vx = -1.5, vz = 2.3; this.air = true; this.on?.("fall", this);
     while (t < 1.15) { dt = yield; t += dt; vy -= 11 * dt; vx -= 8 * dt; this.pos.x += vx * dt; this.pos.y += vy * dt; this.pos.z += vz * dt; vz *= 1 - .6 * dt; this.tilt += 1.9 * dt; this.state = "fall"; }
-    this.root.visible = false; this.tilt = 0; this.air = false; this.on?.(out ? "eliminated" : "lost", this);
-    if (out) { this.gone = true; return; }
-    t = 0; while (t < .35) { dt = yield; t += dt; }
-    yield* this.respawn();
+    this.root.visible = false; this.tilt = 0; this.air = false; this.gone = true; this.on?.("eliminated", this);
+  }
+  // Lives left: over the edge, but a gust catches them, flips them and drops them back on
+  // the same coach. Moves the body's centre (hips), so the flip turns about the middle.
+  *rescue(quick, steady) {
+    yield* this.stagger(quick ? .45 : .7); const rest = IDLE_YAW + (this.seed % 1 - .5) * .5;
+    if (steady) { this.tilt = 0; yield* this.walkTo(this.slotX(), this.slotZ, rest); return; }
+    const H = .95, c = this.centre = new THREE.Vector3(), a0 = this.tilt, place = () => { const s = sin(this.tilt); this.pos.set(c.x - H * s * sin(this.yaw), c.y - H * cos(this.tilt), c.z - H * s * cos(this.yaw)); };
+    const from = (v = new THREE.Vector3()) => v.set(this.pos.x + H * sin(this.tilt) * sin(this.yaw), this.pos.y + H * cos(this.tilt), this.pos.z + H * sin(this.tilt) * cos(this.yaw));
+    from(c); let t = 0, dt = 0, vy = .6; this.air = true; this.on?.("fall", this);
+    while (t < .3) { dt = yield; t += dt; vy -= 9 * dt; c.x -= 1.8 * dt; c.y += vy * dt; c.z += 2.4 * dt; this.tilt = a0 + t * 1.6; this.state = "fall"; place(); }
+    const p = c.clone(), a1 = this.tilt, top = new THREE.Vector3(this.slotX() - 2.3, roofY(0) + H + 2.7, 1.5); t = 0; this.yawTo = FWD; this.on?.("gust", this);
+    while (t < 1) { dt = yield; t = min(1, t + dt); const u = 1 - (1 - t) ** 2.4; c.x = lerp(p.x, top.x, t) - sin(t * PI) * .9; c.y = lerp(p.y, top.y, u); c.z = lerp(p.z, top.z, u) + sin(t * PI) * .5; this.tilt = lerp(a1, PI * 2, smooth(t)); this.state = "gust"; place(); }
+    this.tilt = 0; const x = this.slotX(), z = this.slotZ, y = roofY(z) + H; t = 0; this.on?.("dive", this);
+    while (t < .4) { dt = yield; t = min(.4, t + dt); const u = t / .4; c.set(lerp(top.x, x, u), lerp(top.y, y, u * u), lerp(top.z, z, u)); this.state = "dive"; place(); }
+    this.centre = null; this.air = false; this.pos.set(x, roofY(z), z); this.on?.("hero", this); t = 0;
+    while (t < 1) { dt = yield; t += dt; this.state = "hero"; this.params.k = smooth((t - .55) / .45); }
+    this.state = "idle"; this.yawTo = rest;
   }
   *respawn() {
     let t = 0, dt = 0; const x = this.slotX(), zE = -COACH.W / 2 - .05; this.root.visible = true; this.first = true; this.yaw = this.yawTo = 0; this.on?.("respawn", this); this.air = true;
@@ -120,7 +142,7 @@ export class Actor {
     if (!this.script && this.queue.length) { const [n, a] = this.queue.shift(); this.script = this[n](...a); this.script.next(); this.scriptName = n; }
     if (this.script) { const r = this.script.next(dt * this.fast * (this.queue.length ? 1.7 : 1)); if (r.done) { this.script = null; this.scriptName = null; } }
     if (!this.root.visible) return;
-    P.fill(0); POSES[this.state](this.t, p); if (!["wait"].includes(this.state)) cloth(this.t, this.state === "fall" ? 1.6 : .35 + .75 * p.wind); else cloth(this.t, .12);
+    P.fill(0); POSES[this.state](this.t, p); if (!["wait"].includes(this.state)) cloth(this.t, ["fall", "gust", "dive"].includes(this.state) ? 1.6 : .35 + .75 * p.wind); else cloth(this.t, .12);
     const k = this.first ? 1 : 1 - Math.exp(-RATE[this.state] * dt); this.first = false;
     for (let i = 0; i < SIZE; i++) this.pose[i] += (P[i] - this.pose[i]) * k;
     const b = this.body.bones; for (let i = 0; i < b.length; i++) b[i].rotation.set(this.pose[i * 3], this.pose[i * 3 + 1], this.pose[i * 3 + 2]);

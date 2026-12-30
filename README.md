@@ -1,7 +1,7 @@
 # RST: The Last Carriage
 
 A multiplayer word game played on the roof of a moving train: every accepted word jumps your
-passenger one coach forward, every miss throws them off. Coaches crossed are for show and stats;
+passenger one coach forward, every miss costs a life. The wind carries them back while lives remain; the last miss throws them off. Coaches crossed are for show and stats;
 the winner is still decided by the rules below.
 
 Players take turns saying a word **related to the previous word**. The catch: the word may
