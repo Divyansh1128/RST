@@ -1,0 +1,79 @@
+# Fair pairs the judge was wrongly rejecting. Read by server/links.py at startup; no retraining.
+#
+#   word: words that go with it
+#
+# Pairs work in both directions and on every judge level. Add any pair you think is fair.
+
+inspire: idol mentor teacher quote role speech success admire
+idol: role poster devotion
+mentor: wisdom learn
+failure: lesson learn
+motivation: energy gym coach
+discipline: habit gym
+exam: stress
+poor: village
+mother: warmth
+father: hero pride
+divorce: sad
+heartbreak: alone
+music: emotion
+pizza: italy
+coffee: awake
+ant: sugar hardworking
+eagle: sharp
+summer: mango
+rain: romantic
+alien: invasion
+soldier: sacrifice
+army: brave
+meditation: calm breath
+yoga: flexible
+gym: protein
+villain: laugh
+hell: heat
+truth: bitter
+spy: disguise mission
+internet: wifi addiction
+phone: addiction
+winner: proud
+village: simple field
+farmer: hardworking
+key: lost
+artist: passion
+vampire: night
+smile: joker camera
+camera: memory
+
+director: hollywood oscar actress
+role: hollywood oscar celebrity
+scene: hollywood actress
+celebrity: concert dance
+voice: concert pop
+kick: stadium team
+scientist: discovery
+laboratory: theory
+minister: foreign
+mom: caring
+treasury: finance
+recipe: delicious
+weapons: tanks forces
+troops: iraq fought
+recovery: economic
+assets: banks
+debt: billion
+coins: pounds
+shopping: items
+marketing: commercial
+mayor: candidate
+democracy: equality
+parliament: president
+guilty: arrest witness
+congress: debate
+tool: used
+threat: serious
+explore: searching
+crucial: necessary needed
+remarkable: outstanding
+expand: bigger
+demand: increase
+budget: cuts

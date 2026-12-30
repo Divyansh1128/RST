@@ -1,8 +1,12 @@
 # RST: The Last Carriage
 
-A multiplayer word game played on the roof of a moving train: every accepted word jumps your
-passenger one coach forward, every miss costs a life. The wind carries them back while lives remain; the last miss throws them off. Coaches crossed are for show and stats;
-the winner is still decided by the rules below.
+**Play: https://rst-word-game.onrender.com** (free hosting, so the first load after a quiet
+spell can take up to a minute)
+
+A multiplayer word game played on the roof of a moving train. Every accepted word jumps your
+passenger one coach forward. A miss costs a life: while you have lives left the wind catches you
+and drops you back on the same coach, and the last miss throws you off. Coaches crossed are for
+show; the winner is decided by the rules below.
 
 Players take turns saying a word **related to the previous word**. The catch: the word may
 **not start with R, S or T**, and no word can be used twice (`cat` and `cats` count as the
@@ -25,17 +29,22 @@ Every accepted word shortens the clock by 4%, so even perfect players eventually
 
 * Online rooms with a 5-letter code (2–7 players), invite links, reconnect on refresh
 * AI players at five levels: **Rookie, Casual, Sharp, Pro, Grandmaster**
-  (Grandmaster deliberately plays words whose best answers start with R/S/T)
+  (Grandmaster deliberately plays words whose best answers start with a banned letter)
 * A trained neural association model judges every move and powers the bots
+* It knows 255 famous people, by surname or full name
+* 3D scene in the browser, with a 2D version for devices without WebGL 2, reduced-motion
+  support, and graphics and volume settings
 
 ## Run locally
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-# put model artifacts in artifacts/current (see below), then:
-.venv/bin/uvicorn server.app:app --port 8000
+RST_ARTIFACTS=artifacts/trained .venv/bin/uvicorn server.app:app --port 8000
 # open http://localhost:8000
 ```
+
+The trained model is in the repo. Run the tests with `.venv/bin/pip install pytest` and
+`.venv/bin/python -m pytest tests`.
 
 ## The model
 
@@ -76,19 +85,32 @@ Data: USF Free Association Norms, Edinburgh Associative Thesaurus, ConceptNet 5 
 WordNet, wordfreq (CC BY-SA 4.0), GloVe (PDDL). Split 80/10/10 **by cue**, so test cues are
 never seen in training.
 
-Serving is numpy-only (`server/nlp.py`): ~2 ms per bot move on a laptop CPU.
+Serving is numpy-only (`server/nlp.py`): about 15 ms per bot move on a laptop CPU.
 
 `scripts/build_baseline.py` builds untrained GloVe-cosine artifacts, used both as a dev fallback
 and as the baseline the trained model is compared against.
 
-Famous names (footballers, cricketers, actors, musicians and so on) live in `server/people.txt`,
-one line per person with the words that go with them. The server reads it at startup, so adding
-someone needs a restart but no retraining. Full names work too: "Lionel Messi" plays as "messi".
+### Teaching it without retraining
+
+The server reads two plain-text files at startup. Edit one, restart, done.
+
+* `server/pairs.txt`: fair pairs the judge gets wrong, one line per word, such as
+  `inspire: idol mentor`. They work in both directions and on every judge level.
+* `server/people.txt`: famous people and the words that go with them. Full names work too:
+  "Lionel Messi" plays as "messi". A name the model never saw gets the average vector of its words.
+
+On Lenient and Normal, a pair also passes when a close form of it is a known association:
+"weapons, nuclear" because of "weapon, nuclear" (`server/links.py`).
 
 ## Layout
 
 ```
-server/   FastAPI + WebSocket rooms (game.py rules, bots.py AI players, nlp.py model)
+server/   FastAPI + WebSocket rooms
+  app.py, game.py      connections; rules, turns, scoring
+  bots.py              AI players
+  nlp.py               the judge and word search
+  links.py, pairs.txt  word families and extra fair pairs
+  people.py, .txt      famous people
 web/      the site — plain HTML/CSS/JS modules, no build step
   assets/app.js        screens, HUD, input
   assets/net.js        room socket, reconnection

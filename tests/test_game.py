@@ -5,6 +5,7 @@ import pytest
 
 from server.bots import PROFILES, choose_word
 from server.game import MAX_PLAYERS, GameError, Room
+from server.links import load_pairs, word_families
 from server.people import Person, link_pairs, load_people, name_vectors
 
 LINKS = {("ocean", "wave"), ("wave", "hello"), ("wave", "surf"), ("wave", "water"),
@@ -435,3 +436,17 @@ def test_new_names_link_to_their_words_and_group():
     assert {tuple(p) for p in link_pairs(people, index).tolist()} == {(3, 0), (3, 1), (4, 2), (4, 1), (3, 4)}
     rows = name_vectors(np.eye(3, dtype=np.float16), people, index)
     assert np.allclose(np.linalg.norm(rows, axis=1), 1, atol=1e-2) and rows[0, 0] > rows[0, 1] > rows[0, 2] == 0
+
+
+def test_pairs_file_is_well_formed():
+    pairs = load_pairs()
+    assert ("inspire", "idol") in pairs
+    assert all(a != b and (a + b).isalpha() and (a + b).islower() for a, b in pairs)
+    keys = [frozenset(p) for p in pairs]
+    assert len(keys) == len(set(keys))
+
+
+def test_word_families_need_shared_spelling_and_meaning():
+    words = ["inspire", "inspiration", "organ", "organism", "piano"]
+    E = np.array([[1, 0, 0], [0.8, 0.6, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]], dtype=np.float32)
+    assert word_families(words, np.arange(5), E) == {0: [1], 1: [0]}

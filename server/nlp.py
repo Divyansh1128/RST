@@ -28,12 +28,14 @@ from pathlib import Path
 
 import numpy as np
 
+from .links import load_pairs, word_families
 from .people import link_pairs, load_people, name_vectors
 
 DEFAULT_BANNED = "rst"  # rooms can pick any three letters; this is the classic set
 # Averaged vectors sit close to everything. This brings unlisted links with an added name back
 # to the ~4% random-pair acceptance that ordinary words have on Normal (20% without it).
 NEW_NAME_PENALTY = 0.2
+FAMILY_PROB = 0.65  # a close form of the pair is attested: enough for Normal, not for Strict
 KNOWN_PAIR_PROB = 0.95  # attested associations pass even the strict threshold
 
 
@@ -87,10 +89,13 @@ class AssociationModel:
         self.letter_share = np.bincount(self.first[common], minlength=26)[:26] / max(1, len(common))
         # Known pairs as sorted int64 keys a*N+b (both directions) for vectorised lookup.
         n = len(self.words)
-        kp = link_pairs(people, self.index)
+        listed = [(self.index[a], self.index[b]) for a, b in load_pairs() if a in self.index and b in self.index]
+        kp = np.concatenate([link_pairs(people, self.index), np.array(listed, dtype=np.int64).reshape(-1, 2)])
         if (d / "known_pairs.npy").exists():
             kp = np.concatenate([np.load(d / "known_pairs.npy").astype(np.int64), kp])
         self.known = np.unique(np.concatenate([kp[:, 0] * n + kp[:, 1], kp[:, 1] * n + kp[:, 0]]))
+        common = self.play_idx[self.play_idx < min(20_000, self.trained)]
+        self.family = word_families(self.words, common, self.E)
         self.hub = np.load(d / "hub.npy").astype(np.float32) if (d / "hub.npy").exists() else None
         if self.hub is not None:
             self.hub = np.concatenate([self.hub, np.full(len(unseen), np.median(self.hub), np.float32)])
@@ -137,7 +142,19 @@ class AssociationModel:
         if self.hub is not None:
             p = np.clip(p - self.hub_beta * self.hub[js], 0.0, 1.0)
         p = np.where((i >= self.trained) | (js >= self.trained), np.maximum(p - NEW_NAME_PENALTY, 0.0), p)
+        p = np.where(self._family_known(i, js), np.maximum(p, FAMILY_PROB), p)
         return np.where(self._is_known(i, js), np.maximum(p, KNOWN_PAIR_PROB), p)
+
+    def _family_known(self, i: int, js: np.ndarray) -> np.ndarray:
+        """Is the pair attested with a close form of one of the two words?"""
+        hit = np.zeros(len(js), dtype=bool)
+        for a in self.family.get(int(i), ()):
+            hit |= self._is_known(a, js)
+        forms = [(n, b) for n, j in enumerate(js) for b in self.family.get(int(j), ())]
+        if forms:
+            at, bs = np.array(forms).T
+            hit[at[self._is_known(i, bs)]] = True
+        return hit
 
     def _is_known(self, i: int, js: np.ndarray) -> np.ndarray:
         if not len(self.known):
