@@ -28,14 +28,17 @@ from pathlib import Path
 
 import numpy as np
 
-from .links import load_pairs, word_families
-from .people import link_pairs, load_people, name_vectors
+from .links import (ALIKE_MIN, FILLER, FILLER_MIN, load_pairs, new_words, sounds_alike,
+                    word_families)
+from .people import Person, link_pairs, load_people, name_vectors
 
 DEFAULT_BANNED = "rst"  # rooms can pick any three letters; this is the classic set
 # Averaged vectors sit close to everything. This brings unlisted links with an added name back
-# to the ~4% random-pair acceptance that ordinary words have on Normal (20% without it).
-NEW_NAME_PENALTY = 0.2
+# to the random-pair acceptance that ordinary words have on Normal.
+NEW_NAME_PENALTY = 0.1
 FAMILY_PROB = 0.65  # a close form of the pair is attested: enough for Normal, not for Strict
+DOUBTFUL_PROB = 0.3  # filler or a sound-alike the judge isn't sure about
+CORRECTION = Path(__file__).with_name("correction.json")
 KNOWN_PAIR_PROB = 0.95  # attested associations pass even the strict threshold
 
 
@@ -50,7 +53,9 @@ class AssociationModel:
         vocab = json.loads((d / "vocab.json").read_text())
         self.words: list[str] = vocab["words"]
         self.index = {w: i for i, w in enumerate(self.words)}
-        people = load_people()
+        people, pairs = load_people(), load_pairs()
+        names = {p.name for p in people}
+        people += [Person(w, w, links, []) for w, links in new_words(pairs, self.index).items() if w not in names]
         unseen = [p for p in people if p.name not in self.index]
         known_words = dict(self.index)  # vectors for new names are built from trained words only
         self.trained = len(self.words)  # rows from here on are added names
@@ -82,14 +87,16 @@ class AssociationModel:
         # Retrieval only ever returns playable words, so search just those rows.
         self.play_idx = np.flatnonzero(self.playable)
         self.K_play = np.ascontiguousarray(self.K[self.play_idx])
-        del self.K  # only the playable rows are ever searched; frees ~50 MB
+        # Search needs only the playable rows; the correction reads single rows, so half precision will do.
+        self.K = self.K.astype(np.float16)
         self.play_first = self.first[self.play_idx]
         # Share of common playable words each letter starts (for the lobby difficulty meter).
         common = self.play_idx[self.play_idx < 10_000]
         self.letter_share = np.bincount(self.first[common], minlength=26)[:26] / max(1, len(common))
         # Known pairs as sorted int64 keys a*N+b (both directions) for vectorised lookup.
         n = len(self.words)
-        listed = [(self.index[a], self.index[b]) for a, b in load_pairs() if a in self.index and b in self.index]
+        listed = [(self.index[a], self.index[b]) for a, b in pairs if a in self.index and b in self.index]
+        self.listed = set(listed) | {(b, a) for a, b in listed}
         kp = np.concatenate([link_pairs(people, self.index), np.array(listed, dtype=np.int64).reshape(-1, 2)])
         if (d / "known_pairs.npy").exists():
             kp = np.concatenate([np.load(d / "known_pairs.npy").astype(np.int64), kp])
@@ -102,6 +109,9 @@ class AssociationModel:
         self.hub_beta = float(self.meta.get("hub", {}).get("beta", 0.0))
         self.platt = self.meta.get("platt") or self.meta.get("cosine_calib", [8.0, -3.0])
         self._thr = self.meta["thresholds"]
+        # Fitted for one set of artifacts by scripts/fit_correction.py; ignored for any other.
+        fix = json.loads(CORRECTION.read_text()) if CORRECTION.exists() else {}
+        self.fix = fix if fix.get("model") == self.meta.get("version") else None
 
     # ------------------------------------------------------------ lexicon
     def in_vocab(self, w: str) -> bool:
@@ -138,12 +148,36 @@ class AssociationModel:
         """Game score for prev word i -> each candidate j: attested pairs pass outright,
         novel pairs pay a hubness penalty for the played word."""
         js = np.asarray(js)
-        p = self._pair_prob(np.full(len(js), i), js)
-        if self.hub is not None:
-            p = np.clip(p - self.hub_beta * self.hub[js], 0.0, 1.0)
+        raw = self._pair_prob(np.full(len(js), i), js)
+        if self.fix:
+            p = np.interp(self.features(i, js, raw) @ self.fix["weights"] + self.fix["bias"], *self.fix["curve"])
+        elif self.hub is not None:
+            p = np.clip(raw - self.hub_beta * self.hub[js], 0.0, 1.0)
+        else:
+            p = raw
         p = np.where((i >= self.trained) | (js >= self.trained), np.maximum(p - NEW_NAME_PENALTY, 0.0), p)
         p = np.where(self._family_known(i, js), np.maximum(p, FAMILY_PROB), p)
-        return np.where(self._is_known(i, js), np.maximum(p, KNOWN_PAIR_PROB), p)
+        known = self._is_known(i, js)
+        p = np.where(known, np.maximum(p, KNOWN_PAIR_PROB), p)
+        doubtful = [n for n, j in enumerate(js) if self._doubtful(int(i), int(j), raw[n], known[n])]
+        p[doubtful] = np.minimum(p[doubtful], DOUBTFUL_PROB)
+        return p
+
+    def features(self, i: int, js: np.ndarray, raw: np.ndarray) -> np.ndarray:
+        """[n, 6] evidence for i -> each j: the judge, meaning, how readily people say one
+        after the other (both ways), and how prone each word is to seem related to everything."""
+        p = np.clip(raw, 1e-4, 1 - 1e-4)
+        return np.stack([np.log(p / (1 - p)), self.E[js] @ self.E[i],
+                         self.K[js].astype(np.float32) @ self.Q[i], self.Q[js] @ self.K[i].astype(np.float32),
+                         self.hub[js], np.full(len(js), self.hub[i])], axis=1)
+
+    def _doubtful(self, i: int, j: int, raw: float, known: bool) -> bool:
+        """Filler words and sound-alikes only pass when the judge itself is sure."""
+        a, b = self.words[i], self.words[j]
+        if raw >= FILLER_MIN or (i, j) in self.listed or (i < self.trained) != (j < self.trained):
+            return False
+        return b in FILLER or (raw < ALIKE_MIN[int(known)] and sounds_alike(a, b)
+                               and j not in self.family.get(i, ()))
 
     def _family_known(self, i: int, js: np.ndarray) -> np.ndarray:
         """Is the pair attested with a close form of one of the two words?"""

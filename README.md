@@ -85,7 +85,7 @@ Data: USF Free Association Norms, Edinburgh Associative Thesaurus, ConceptNet 5 
 WordNet, wordfreq (CC BY-SA 4.0), GloVe (PDDL). Split 80/10/10 **by cue**, so test cues are
 never seen in training.
 
-Serving is numpy-only (`server/nlp.py`): about 15 ms per bot move on a laptop CPU.
+Serving is numpy-only (`server/nlp.py`): about 20 ms per bot move on a laptop CPU.
 
 `scripts/build_baseline.py` builds untrained GloVe-cosine artifacts, used both as a dev fallback
 and as the baseline the trained model is compared against.
@@ -94,13 +94,35 @@ and as the baseline the trained model is compared against.
 
 The server reads two plain-text files at startup. Edit one, restart, done.
 
-* `server/pairs.txt`: fair pairs the judge gets wrong, one line per word, such as
-  `inspire: idol mentor`. They work in both directions and on every judge level.
+* `server/pairs.txt`: about 2,170 fair pairs the judge used to get wrong, one line per word, such as
+  `inspire: idol mentor`. They work in both directions and on every judge level. It also adds 81
+  words the model never saw (samosa, rakhi, selfie, emoji): a new word joins once it has three
+  known words on its line.
 * `server/people.txt`: famous people and the words that go with them. Full names work too:
   "Lionel Messi" plays as "messi". A name the model never saw gets the average vector of its words.
 
 On Lenient and Normal, a pair also passes when a close form of it is a known association:
-"weapons, nuclear" because of "weapon, nuclear" (`server/links.py`).
+"weapons, nuclear" because of "weapon, nuclear". Sound-alikes ("soap, soup") and filler words
+("egg, place") only pass when the judge is very sure (`server/links.py`).
+
+### Correcting the judge
+
+`server/correction.json` is a six-weight logistic correction on top of the neural judge. It weighs
+the judge's own score with word similarity, how readily people say one word after the other, and how
+prone each word is to seem related to everything. It is fitted on `scripts/judged_pairs.json`:
+fair and deliberately unfair pairs written by several language models, not by people. On pairs kept
+out of fitting, counting only pairs with no recorded link:
+
+| | Lenient | Normal | Strict |
+|---|---|---|---|
+| fair pairs rejected | 38% → 24% | 53% → 38% | 68% → 57% |
+| unfair pairs accepted | 24% → 8% | 10% → 2% | 5% → 0% |
+| random pairs accepted | 8% → 12% | 3% → 5% | 1% → 1% |
+
+Most pairs players type do have a recorded link and pass outright, so rejections in play are much
+rarer than the first row. The correction only applies to the model version it was fitted for. After
+retraining, run `.venv/bin/python scripts/fit_correction.py artifacts/trained`; a second number
+sets how generous the judge is (default 1.5).
 
 ## Layout
 
@@ -109,7 +131,8 @@ server/   FastAPI + WebSocket rooms
   app.py, game.py      connections; rules, turns, scoring
   bots.py              AI players
   nlp.py               the judge and word search
-  links.py, pairs.txt  word families and extra fair pairs
+  links.py, pairs.txt  word families, extra fair pairs, new words, sound-alike check
+  correction.json      fitted correction to the judge
   people.py, .txt      famous people
 web/      the site — plain HTML/CSS/JS modules, no build step
   assets/app.js        screens, HUD, input
@@ -120,7 +143,8 @@ web/      the site — plain HTML/CSS/JS modules, no build step
                        flat.js is the 2D fallback without WebGL 2 (preview it with /?flat)
   assets/vendor/       Three.js r170 (MIT)
 notebooks/ Colab training notebook (+ its generator script)
-tests/    pytest for the game rules
+scripts/  hubness, judge correction, and the pairs it is fitted on
+tests/    pytest for the rules and the judge
 ```
 
 ## Deploy

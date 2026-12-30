@@ -1,0 +1,74 @@
+{
+ "model": "rst-assoc-v1-glove300-20261104",
+ "features": [
+  "judge logit",
+  "cosine",
+  "a then b",
+  "b then a",
+  "hubness b",
+  "hubness a"
+ ],
+ "weights": [
+  0.40595,
+  3.69214,
+  8.24967,
+  1.28151,
+  -7.2219,
+  -15.11901
+ ],
+ "bias": -0.79448,
+ "curve": [
+  [
+   -5.659133,
+   0.340867,
+   1.208034,
+   2.442907,
+   6.442907
+  ],
+  [
+   0.01,
+   0.460213,
+   0.569609,
+   0.687273,
+   0.99
+  ]
+ ],
+ "unseen_pairs_before_after": {
+  "fair rejected, lenient": [
+   0.377,
+   0.242
+  ],
+  "fair rejected, normal": [
+   0.533,
+   0.377
+  ],
+  "fair rejected, strict": [
+   0.684,
+   0.57
+  ],
+  "unfair accepted, lenient": [
+   0.24,
+   0.079
+  ],
+  "unfair accepted, normal": [
+   0.095,
+   0.019
+  ],
+  "unfair accepted, strict": [
+   0.046,
+   0.005
+  ],
+  "random accepted, lenient": [
+   0.079,
+   0.117
+  ],
+  "random accepted, normal": [
+   0.034,
+   0.051
+  ],
+  "random accepted, strict": [
+   0.01,
+   0.014
+  ]
+ }
+}

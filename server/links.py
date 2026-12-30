@@ -1,12 +1,14 @@
-"""Two small corrections to the trained judge, applied when the model loads.
+"""Small corrections to the trained judge, applied when the model loads.
 
-pairs.txt lists fair pairs it wrongly rejects. Word families let a pair pass when a close
+pairs.txt lists fair pairs it wrongly rejects, and can teach it new words. Word families let a pair pass when a close
 form of either word is an attested association: "weapon - nuclear" is, so "weapons -
-nuclear" should be too.
+nuclear" should be too. Going the other way, sound-alikes ("soap - soup") and filler words
+("egg - place") need a much surer judge, because the survey data behind the model is full of them.
 """
 from __future__ import annotations
 
 from collections import defaultdict
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +19,27 @@ SUFFIXES = sorted(
     "ation ition ization isation ational ative ing ings ed er ers or ors ion ions ive al ally ly "
     "ment ments ness ful fully less able ible ance ence ant ent ity ty ic ical ist ists ism ous "
     "y e es s th ship hood".split(), key=len, reverse=True)
+
+
+FILLER = frozenset("thing things stuff something make makes good nice place places people".split())
+FILLER_MIN = 0.85          # judge probability a filler word needs, attested or not
+ALIKE_RATIO = 0.65         # spelling similarity that counts as a sound-alike (same first letter)
+ALIKE_MIN = (0.85, 0.68)   # probability a sound-alike needs: novel pair, attested pair
+NEW_WORD_LINKS = 3         # an unknown word in pairs.txt joins the game with this many known links
+
+
+def sounds_alike(a: str, b: str) -> bool:
+    return a[0] == b[0] and SequenceMatcher(None, a, b).ratio() >= ALIKE_RATIO
+
+
+def new_words(pairs: list[tuple[str, str]], index: dict[str, int]) -> dict[str, list[str]]:
+    """Words in pairs.txt the model has never seen, with the known words they go with."""
+    links = defaultdict(list)
+    for a, b in pairs:
+        for new, known in ((a, b), (b, a)):
+            if new not in index and known in index:
+                links[new].append(known)
+    return {w: ls for w, ls in links.items() if len(ls) >= NEW_WORD_LINKS}
 
 
 def load_pairs(path: Path = PAIRS) -> list[tuple[str, str]]:

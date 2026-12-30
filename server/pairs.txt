@@ -2,78 +2,722 @@
 #
 #   word: words that go with it
 #
+# A word the model has never seen joins the game once it has three known words on its line.
 # Pairs work in both directions and on every judge level. Add any pair you think is fair.
 
-inspire: idol mentor teacher quote role speech success admire
-idol: role poster devotion
-mentor: wisdom learn
-failure: lesson learn
-motivation: energy gym coach
-discipline: habit gym
-exam: stress
-poor: village
-mother: warmth
-father: hero pride
-divorce: sad
-heartbreak: alone
-music: emotion
-pizza: italy
-coffee: awake
-ant: sugar hardworking
-eagle: sharp
-summer: mango
-rain: romantic
-alien: invasion
-soldier: sacrifice
-army: brave
-meditation: calm breath
-yoga: flexible
-gym: protein
-villain: laugh
-hell: heat
-truth: bitter
-spy: disguise mission
-internet: wifi addiction
-phone: addiction
-winner: proud
-village: simple field
-farmer: hardworking
-key: lost
-artist: passion
-vampire: night
-smile: joker camera
-camera: memory
+# --- new words ---
+anklet: ankle bell chain foot jewelry jingle ornament silver
+baisakhi: bhangra celebration drum farmer festival harvest spring wheat
+bangle: bracelet circle glass gold jewelry jingle ornament wrist
+baraat: band dance groom horse music procession street wedding
+barfi: diamond fudge milk pistachio sugar sweet tray
+bhangra: celebration dance dhol energy harvest jumping music rhythm
+bharatanatyam: classical costume dance expression mudra posture rhythm temple
+biryani: aroma chicken clove feast hyderabad onion pot raita rice saffron spice spices
+chaat: chutney crispy potato snack spicy street yogurt
+chatbot: answers assistant chat conversation online questions support text
+colander: drain holes pasta rinse sink
+dandiya: dance festival garba pair rhythm sticks tap
+dhol: beat dance drum drummer loud rhythm wedding
+dhoti: cloth cotton drape fold garment traditional waist white
+diya: clay diwali flame glow lamp light oil wick worship
+dosa: batter breakfast chutney crispy lentil rice sambar
+dumbbell: curl exercise grip gym lift muscles reps weights
+dupatta: drape embroidery fabric outfit scarf shoulder suit veil
+emoji: expression face heart smile texting yellow
+fanart: artist character drawing fandom illustration painting sketch tribute
+fenugreek: bitter curry greens herb leaves seeds spice
+garba: circle clapping dance festival music steps twirl
+ghungroo: ankle bells dancer footwork jingle rhythm strap
+gulal: bright color festival holi pink playful powder throw
+gurdwara: community congregation hymn prayer service worship
+halwa: bowl carrot dessert ghee rich sugar warm
+idli: batter breakfast chutney fluffy mould rice sambar steam
+invigilator: cheating exam hall paper rules silence supervision teacher
+jaggery: block brown dessert molasses sugarcane sweet syrup
+jalebi: crispy dessert orange spiral sticky sugar sweet syrup
+jhumka: bell dangling ear earring festive gold jewelry ornament
+journaling: diary feelings habit memories notebook reflection thoughts writing
+kabaddi: breath mud raid tackle team touch
+kadai: curry deep fry handle kitchen oil pan wok
+kathak: classical dance footwork gesture ghungroo rhythm spin storytelling
+kheer: almond bowl cardamom creamy dessert milk pudding rice
+kulfi: creamy dessert frozen mango milk pistachio stick summer
+kurta: button collar cotton festive garment pajama sleeve tunic
+laddu: dessert festival ghee offering round sugar sweet
+ladoo: coconut festival ghee offering round sugar sweet
+lassi: cold creamy curd drink glass punjab refreshing summer sweet thick yogurt
+lehenga: bride dupatta embroidery festive flare skirt wedding
+madrasa: classroom learning lessons religion school student study teacher
+mandap: bride canopy fire flowers groom pillars ritual wedding
+mehndi: bridal bride dark henna palm paste pattern stain wedding
+mithai: box celebration dessert festival gift shop sugar sweet
+mudra: dance expression fingers gesture hand pose symbol yoga
+naan: bread butter curry dough garlic restaurant soft tandoor
+navratri: dance dandiya fasting festival garba goddess night worship
+okra: curry fry green pod seeds slimy vegetable
+onam: boat elephant feast festival flowers harvest
+overbridge: bridge crossing overhead pedestrian platform railway road stairs
+paan: chew leaf lime mouth red spit stall
+pakora: batter crispy gram oil onion rainy tea
+paneer: butter cheese cubes milk spinach vegetarian
+papad: crisp crunchy lentil meal roasted snack thin wafer
+paratha: breakfast curd ghee pickle potato stuffed
+peda: cardamom dessert festival milk offering shop sweet
+poha: breakfast flattened lemon onion peanuts rice snack turmeric
+pongal: boil festival harvest jaggery milk pot rice sugarcane
+raita: bowl cool cucumber cumin mint side yogurt
+rakhi: bond brother festival gift protection sister thread wrist
+rangoli: color colours decoration design diwali doorway festival floor flowers pattern powder
+rasgulla: dessert juicy round sponge sweet syrup white
+respawn: again checkpoint death game life revive
+rickshawalla: auto driver fare meter passenger rickshaw ride street
+roti: bread butter curry dough flour ghee round tawa wheat
+sambar: lentil spice stew tamarind vegetable
+samosa: canteen chutney crispy filling fried pastry potato snack tea triangle
+selfie: camera face filter friends mirror phone photo picture pout smile vanity
+sherwani: button coat collar embroidery formal garment groom wedding
+speedrun: game glitch leaderboard race record route shortcut timer
+tabla: beat classical drum hands music pair percussion rhythm
+tadka: aroma cumin dal mustard oil sizzle spices
+tamarind: brown chutney paste pod pulp sour
+tandoor: bread charcoal clay heat oven roast
+tawa: dosa flat heat iron pan stove
+thali: bowls dal feast meal plate portions rice roti
+thela: cart fruit push stall street vegetables vendor wheels
+tiffin: box container lunch meal office packed school snack
+upma: bowl breakfast mustard savory vegetables warm
 
-director: hollywood oscar actress
-role: hollywood oscar celebrity
-scene: hollywood actress
-celebrity: concert dance
-voice: concert pop
-kick: stadium team
-scientist: discovery
-laboratory: theory
-minister: foreign
-mom: caring
-treasury: finance
-recipe: delicious
-weapons: tanks forces
-troops: iraq fought
-recovery: economic
+# --- fair pairs ---
+actor: dialogue mask
+addiction: control help recovery withdrawal
+admission: form seat selection
+agenda: discussion goals topics
+airport: gates
+algorithm: efficiency recommendation steps
+alien: invasion tentacles
+allergy: trigger
+alley: backstreet shortcut
+ambition: wealth
+ambitious: career determination goals
+android: artificial circuitry synthetic
+angel: kindness messenger
+animation: frames
+anniversary: couple dinner flowers marriage memories
+ant: hardworking sugar
+anxiety: breathing
+apocalypse: bunker end survival
+application: approval details online submission
+arcade: coins neon retro tickets
+army: brave
+array: data elements list numbers programming
+arrest: officer
+arrogance: boast
+artificial: human intelligence
+artist: passion
+aspiration: career success
+assembly: morning students
 assets: banks
-debt: billion
+assignment: deadline late marks plagiarism professor research submission writing
+asteroid: debris
+astronaut: floating gravity oxygen
+attendance: bunk proxy shortage
+autograph: celebrity photo
+automation: efficiency tasks time work
+avatar: blue costume customization disguise icon player profile skin
+backpack: shoulders trek zip
+backup: cloud
+badminton: smash
+balcony: outdoors plants sunlight
+balloon: colourful
+bamboo: panda shoots stalk
+bat: blade
+battery: backup remote
+bazaar: bargain crowd goods noise spices vendor
+bedtime: blanket
+bee: nectar
+betrayal: friendship
+bicycle: balance
+biology: organs
+blessing: elder fortune goodwill protection
+bond: closeness
+boss: angry arena battle difficulty fear salary strict victory
+boundary: rope
+bowl: deep
+bowler: yorker
+boxing: bruise jaw
+bravery: rescue risk
+breakfast: hunger
+breakup: argument goodbye pain sadness tears
+bride: jewelry sari
+brother: rivalry
+browser: bookmarks links tabs
+bruise: tender
+budget: cuts savings
+buffalo: milk
+buffering: circle internet slow speed video waiting
+bug: error issue
+bullock: farmer field plough strong yoke
+bunk: friends hostel lecture skip
+burnout: exhaustion fatigue overload pressure recovery rest stress work
+cable: port
+cactus: pot
+calculator: battery
+call: video
+cameo: brief role surprise
+camera: memory
+candidate: qualifications resume skills
+canteen: friends gossip hunger queue
+cape: costume fabric shoulders
+cardamom: pod
+career: growth
+carpenter: workshop
+cart: aisle
+cash: withdraw
+cashier: scan
+celebrity: concert dance fans rich spotlight
+century: past
+chai: biscuit cup ginger gossip hot kettle morning stall sugar
+charger: socket
+charisma: appeal attraction
+cheating: guilt rules
+checkout: queue total
+checkpoint: flag marker progress race restart save
+cheerful: positive
+chemistry: periodic
+chilli: burn burning flakes heat pickle spice spicy tears
+choice: consequence
+choir: rehearsal
+chorus: hook
+chutney: grind
+cinema: tickets
+cinnamon: chai warm
+city: jobs
+classroom: chairs
+clever: puzzle
+clone: science sheep twin
+closure: acceptance answer goodbye healing peace relief resolution
+cloud: data server storage
+clove: chai numbing toothache
+clown: laughter
+clue: trail
+coach: advice practice strategy
+coaching: classes exams institute
+coconut: grated kernel
+code: developer error
+coffee: awake
 coins: pounds
-shopping: items
-marketing: commercial
-mayor: candidate
-democracy: equality
-parliament: president
-guilty: arrest witness
+colleague: gossip lunch rival support teamwork
+college: fees freedom
+colony: gate locality residential residents streets
+comet: rare streak
+comic: drawings illustration pages speech
+comment: feedback post reaction text
+commercial: promotion sponsor
+commute: office route time
+compiler: computer errors
+conductor: passenger route ticket uniform
+confetti: colors pieces
+confidence: fear
 congress: debate
-tool: used
-threat: serious
-explore: searching
+console: cartridge controller disc menu
+controller: battery buttons gaming grip trigger vibration
+convention: badges panels
+coping: emotions help relaxation resilience strategy support therapy
+coriander: chutney garnish
+cosplay: convention makeup outfit props wig
+counsellor: feelings listening school support therapy
+coupon: code savings
+courage: risk
+courtyard: paving sunlight
+cousin: reunion
+credits: cast crew director ending names titles
+crochet: stitches
 crucial: necessary needed
-remarkable: outstanding
-expand: bigger
+crush: attraction blush butterflies nervous school
+cumin: earthy
+curfew: hostel permission
+curse: unlucky
+customer: order
+cyborg: enhancement implants technology
+cycling: gears helmet pedals wheels
+dal: bowl cumin lentil protein rice stew turmeric
+database: rows
+date: coffee restaurant
+dawn: birds
+daydream: distraction escape
+deadline: calendar panic pressure rush stress submission urgency work
+debt: billion stress
+debugging: developer errors fixing problem programming testing
 demand: increase
-budget: cuts
+democracy: equality
+dentist: smile
+depot: parking vehicles
+depression: help support
+destiny: chance luck
+developer: job technology
+dice: tabletop
+director: action actress crew hollywood oscar scene set vision
+disappearance: investigation missing person police worry
+discipline: focus gym habit
+discount: cheaper savings
+disgust: garbage
+divorce: sad
+diwali: crackers family lamp lamps sweets
+dormitory: shared
+download: progress save speed storage
+downpour: shelter soak umbrella
+dowry: demand pressure
+dragon: treasure
+drama: conflict emotion
+drill: battery
+eagle: sharp
+eclipse: ring superstition
+effort: dedication result
+eid: celebration moon mosque sweets
+elbow: hinge
+elf: archer immortal woodland
+email: formal work
+empathy: support
+encore: curtain
+encouragement: belief
+endurance: distance training
+envy: comparison possessions
+episode: plot
+eraser: marks stationery
+evidence: fingerprints
+evolution: selection
+exam: pen stress
+expand: bigger
+experience: job years
+exploration: nature unknown
+explore: searching
+factory: shift
+failure: learn lesson sadness tears
+fandom: convention cosplay enthusiasm franchise obsession
+farewell: college friends memories
+farmer: hardworking
+fate: prediction
+father: hero pride
+fern: shade spores
+ferry: ticket
+festival: college stalls
+filter: beauty camera colour edit photo
+finale: curtain resolution
+firecracker: diwali fuse pollution
+firefighter: helmet hose truck
+fireworks: colors
+flu: aches fatigue
+flyover: concrete junction vehicles
+folder: organisation
+follower: audience online popularity profile social
+football: kickoff
+footpath: roadside
+founder: business idea team vision
+freedom: wings
+fridge: cooling
+friend: laughter
+friendship: laughter
+frost: morning scrape
+funding: business capital investment investors
+galaxy: billions center dust
+gamer: console controller headset keyboard streaming
+gardening: patience water
+garland: jasmine marigold welcome
+ghee: clarified golden richness
+ghost: grave
+giant: strength
+ginger: grate warmth
+goat: climb
+goblin: fantasy mischief treasure trickery
+good: angel best deed evil excellent great kind moral quality virtue
+goodbye: separation
+grade: performance
+graduation: farewell friends photograph pride
+grandfather: cane stories wisdom
+grandmother: affection cookies hugs stories wisdom
+graveyard: haunting headstone night
+grief: healing
+grinder: paste
+groom: procession turban
+grumpy: frown morning
+guilt: secret
+guilty: arrest witness
+guitar: campfire
+gym: membership protein
+hacker: hoodie keyboard security theft
+hail: pellets roof
+hardware: parts physical
+hashtag: post search social symbol tag trend viral
+hate: conflict
+haunted: scared
+haunting: fear footsteps house night whispers
+hawker: cart goods pavement shout
+headache: rest temples
+headphones: cable earbuds isolation listening travel volume wire
+healing: rest time
+heartbreak: alone breakup rejection
+hell: heat
+helmet: cricket
+henna: bride cone design green hands palm paste stain wedding
+hiking: map summit water
+himalayas: cold
+hockey: pass penalty
+holi: balloons celebration dance friends joy music playful water
+homesick: comfort distance sadness
+homework: copy deadline incomplete
+hostel: freedom friends homesick noodles roommates
+hotel: key
+humility: ego
+idol: devotion poster role
+illness: recovery
+inbox: notifications reply sender unread
+influencer: camera fame followers promotion reels sponsor
+injury: rest
+insecurity: appearance comparison doubt
+insomnia: exhaustion tired
+inspire: admire idol mentor quote role speech success teacher
+intelligence: thinking
+internet: addiction memes slow speed wifi
+internship: company skills stipend
+interview: confidence preparation tie
+investor: funding risk
+invisibility: ghost hiding power stealth
+invitation: venue
+island: isolated
+jasmine: hair night
+jealousy: comparison
+jeans: rivets
+jersey: number
+joke: smile
+journalist: story
+joystick: gaming
+juice: carton
+jump: excitement
+junction: traffic
+jungle: adventure
+jury: citizens
+karaoke: duet embarrassing friends
+key: lost
+kick: stadium team
+kite: cut roof terrace
+knitting: loops
+laboratory: coat safety theory
+ladder: lean
+ladle: curry
+lag: frustration ping server
+laptop: charger work
+laser: cat pointer surgery
+laziness: inactivity procrastination
+leadership: confidence responsibility vision
+leave: approval
+lemon: wedge
+lesson: topic
+level: checkpoint enemies gaming
+librarian: catalog quiet reading shelves
+library: peace
+link: browser share
+loan: house
+login: screen
+loneliness: distance
+loop: code infinite
+loot: chest coins
+lotus: pond sacred
+luggage: carousel tag wheels
+make: build construct craft create produce
+mandi: farmers grain prices produce traders vegetables wholesale
+marathon: bib endurance exhaustion shoes stamina training water
+marigold: decoration temple
+marketing: commercial
+marks: grades teacher
+masala: aroma heat powder seasoning
+mascot: cheering sideline
+mask: pandemic
+mathematics: fear
+maths: formulas
+mayor: candidate
+meditation: breath calm
+meeting: email team
+melody: humming
+meme: funny humour laugh laughter template
+mentor: career learn wisdom
+mess: meals plates queue
+metro: commute crowd platform token tunnel
+microphone: cable stand
+mindfulness: breathing calm peace
+minister: foreign
+miracle: blessing surprise
+mischief: laughter playful
+mom: caring
+monday: alarm
+monitor: brightness pixels resolution
+monsoon: clouds farmer frogs humidity puddle puddles umbrella umbrellas
+monster: claws roar teeth
+mosque: carpet
+mother: warmth
+motivation: coach effort energy gym success
+motorcycle: throttle
+mud: footprints
+multiplayer: friends lobby server squad team
+mummy: bandages sarcophagus
+music: emotion
+nebula: colorful formation
+neighbor: fence street
+network: people
+nice: friendly kind pleasant sweet
+nightmare: night
+noodles: cheap dinner hunger instant
+nostalgia: photographs school
+notice: period
+notification: app bell buzz distraction phone sound update vibration
+nutrition: balance vegetables
+offer: salary
+onion: kitchen
+opportunity: growth
+origami: crane crease
+oven: trays
+overload: work
+overtime: exhaustion hours late money office tired weekend
+owl: feathers
+paddy: mud
+painting: paint
+panchayat: elders election governance local meeting
+panic: breathing escape
+paparazzi: flash gossip photos privacy tabloid
+parliament: president
+password: forgot forgotten protection
+patience: practice
+patient: steady
+pavement: roadside
+payment: online
+peacock: national rain
+penalty: pressure
+penguin: colony flipper
+people: audience community crowd democracy human nation party population public society
+percentage: result symbol
+persistence: effort practice resilience struggle
+petrol: scooter
+phone: addiction
+photography: memory moment
+physics: formulas
+picnic: ants
+pilgrimage: devotee devotion faith
+pillow: softness
+pilot: travel
+pinball: spring
+pitch: business idea investors presentation proposal
+pizza: italy
+place: destination location spot venue
+platform: announcement
+playlist: mix mood queue
+pliers: handles jaws
+podcast: headphones
+podium: champion winner
+poor: village
+popcorn: cinema crunch kernels
+portfolio: experience projects samples skills website work
+post: photo social
+potato: bake
+potential: growth skill
+potion: ingredients
+practical: equipment
+prank: laughter scare surprise
+prasad: blessing devotion distribute offering temple worship
+prayer: gratitude
+premiere: carpet opening screening
+presentation: confidence
+pressure: burden expectations performance
+pride: family
+principal: discipline permission rules
+printer: jam
+privacy: alone password policy
+processor: brain performance
+procrastination: deadline tomorrow
+profile: bio online
+programming: algorithms
+project: team
+promotion: achievement boss career celebration effort position salary
+prompt: idea input instruction text writing
+prophecy: chosen fortune
+proposal: diamond love surprise
+puddle: boots reflection
+puja: lamp offering
+punchline: ending laughter
+punctuality: arrival clock habit late respect schedule time
+puri: bread breakfast dough fried oil potato puffed round
+puzzle: brain logic
+quest: knight map objective reward
+queue: counter patience
+quiz: buzzer points
+rain: romantic
+raincoat: monsoon rain
+rank: competition
+rash: cream
+reading: imagination
+receipt: total
+reception: photos stage venue
+recess: bell friends games snacks
+recipe: delicious
+recovery: economic health strength time treatment
+recruiter: candidates interview resume selection vacancy
+referee: neutral
+regret: decision
+relief: breath peace safety
+remarkable: outstanding
+remote: batteries buttons channel couch power volume
+resignation: boss decision exit freedom job leaving notice office
+resilience: adaptation hope recovery
+result: anxiety celebration
+resume: document education job lie qualifications skills
+retirement: freedom
+reunion: memories
+revision: chapters memory practice preparation reading
+rice: steam
+rickshaw: bargain fare meter wheels
+riddle: brain guess
+risk: decision
+rival: victory
+robbery: alarm
+robot: arms artificial gears intelligence motor sensors
+role: celebrity hollywood oscar
+romance: candlelight dinner flowers
+roommate: noise privacy room
+router: lights
+routine: morning
+saffron: aroma expensive golden strand
+salary: bank
+sarcasm: attitude
+sari: drape elegant grandmother
+savings: future
+saw: handle
+scanner: code
+scarf: fringe
+scene: actress dialogue hollywood
+scholarship: fees financial opportunity topper
+scientist: discovery evidence
+scooter: parking
+screenshot: capture chat evidence gossip phone proof
+screwdriver: loosen tighten
+script: rehearsal
+search: engine information results
+season: episodes renewal
+selfishness: money sharing
+semester: results subjects
+sequel: chapter disappointment next
+server: request
+shame: secret
+shopping: items
+shrine: flowers offering
+shy: hiding
+shyness: awkward nervous silence timid
+sidekick: backup duo
+signal: crossing
+sister: rivalry sharing
+sitcom: jokes laughter season
+smartphone: battery calls touch
+smile: camera joker
+sniper: aim headshot hidden patience
+snow: sled
+snowman: buttons scarf
+soldier: sacrifice
+spaceship: cockpit engines
+spell: caster chant
+spoiler: anger ending ruin
+spotlight: performer
+spreadsheet: accountant boring rows
+sprint: acceleration
+spy: disguise mission
+squats: gym hips legs strength
+stadium: cheering
+stall: canopy display queue roadside snack
+startup: garage idea risk team
+strategy: victory
+streaming: buffering entertainment live movies music
+strength: training
+stubborn: compromise
+stubbornness: argument attitude opinion persistence
+stump: keeper upright
+stunt: double harness
+subject: marks
+subtitles: audio captions dialogue language reading screen text translation
+success: hard
+suitcase: lock wheels
+summer: mango
+superhero: flying justice powers strength
+support: advice
+survival: water
+sweater: cozy
+swimming: chlorine lane
+swing: arc
+syllabus: chapters portion subjects
+teammate: cooperation squad support trust
+teamwork: group success support
+teleport: instant portal vanish
+temple: offering shoes
+tension: argument
+terminal: code commands text
+terrace: railing sunlight
+textbook: chapter exercises knowledge pages
+therapy: conversation feelings support
+thing: item object
+threat: serious
+throw: target
+timetable: dates subjects
+tomorrow: later
+tool: used
+topper: genius jealousy marks medal nerd
+traffic: anger
+trailer: clips footage hype promotion spoiler suspense
+train: window
+training: development
+trauma: therapy
+treadmill: belt incline
+treasure: map
+treasury: finance
+treaty: signature
+troll: bully comment
+troops: fought iraq
+truth: bitter
+tuition: classes coaching exam homework lessons study
+turban: fold honor wedding wrap
+turmeric: earthy healing milk stain wedding
+turtle: hatch
+umpire: finger hat neutral signal
+uncle: jokes
+unicorn: rare
+uniform: shoes
+upload: cloud
+vacancy: application company hiring opportunity position
+vacation: flight passport
+vampire: immortal night sunlight
+variable: code name programming
+vendor: bargain hawker
+veranda: breeze shade
+village: field simple
+villain: laugh scar scheme
+viral: fame popular social spread trend video views
+virus: cough damage mask protection security
+viva: answers examiner practical preparation questions
+voice: concert pop
+volleyball: block dig
+wand: spark
+warden: curfew permission
+warmup: movement muscles
+warning: safety
+weapons: forces tanks
+website: address content design
+wedding: music vows
+weighing: counter market produce
+well: groundwater rope stone
+wellbeing: balance fitness mind peace
+werewolf: bite claws fur howl moon silver
+wholesale: supplier
+wicket: celebration
+wifi: cafe connection network password router signal slow speed
+willpower: discipline temptation
+winner: proud
+wizard: beard potion robe
+wormhole: passage
+worry: family future
+yoga: balance calm flexibility flexible peace pose
+zombie: bite decay grave horde outbreak slow

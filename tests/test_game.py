@@ -1,11 +1,14 @@
 import asyncio
+import random
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from server.bots import PROFILES, choose_word
 from server.game import MAX_PLAYERS, GameError, Room
-from server.links import load_pairs, word_families
+from server.links import load_pairs, new_words, sounds_alike, word_families
+from server.nlp import AssociationModel
 from server.people import Person, link_pairs, load_people, name_vectors
 
 LINKS = {("ocean", "wave"), ("wave", "hello"), ("wave", "surf"), ("wave", "water"),
@@ -450,3 +453,37 @@ def test_word_families_need_shared_spelling_and_meaning():
     words = ["inspire", "inspiration", "organ", "organism", "piano"]
     E = np.array([[1, 0, 0], [0.8, 0.6, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]], dtype=np.float32)
     assert word_families(words, np.arange(5), E) == {0: [1], 1: [0]}
+
+
+def test_new_words_need_three_known_links():
+    index = {"food": 0, "potato": 1, "snack": 2}
+    pairs = [("samosa", "food"), ("samosa", "potato"), ("snack", "samosa"), ("dosa", "food"), ("dosa", "samosa")]
+    assert new_words(pairs, index) == {"samosa": ["food", "potato", "snack"]}
+
+
+def test_sound_alikes():
+    assert sounds_alike("soap", "soup") and sounds_alike("nose", "noise")
+    assert not sounds_alike("lion", "king") and not sounds_alike("kettle", "cattle")
+
+
+@pytest.fixture(scope="module")
+def judge():
+    return AssociationModel(Path(__file__).parent.parent / "artifacts/trained")
+
+
+def test_judge_accepts_fair_pairs_and_rejects_tricks(judge):
+    fair = [("inspire", "idol"), ("samosa", "chutney"), ("football", "maradona"), ("weapons", "nuclear"),
+            ("rain", "umbrella"), ("crowd", "people"), ("bad", "good")]
+    unfair = [("soap", "soup"), ("nose", "noise"), ("onion", "thing"), ("egg", "place"), ("inspire", "banana")]
+    normal = judge.threshold("normal")
+    assert [p for p in fair if judge.relatedness(*p) < normal] == []
+    assert [p for p in unfair if judge.relatedness(*p) >= normal] == []
+
+
+def test_correction_belongs_to_the_shipped_model(judge):
+    assert judge.fix is not None
+
+
+def test_bots_can_answer_added_words(judge):
+    for prev in ("samosa", "selfie", "maradona"):
+        assert choose_word(judge, prev, set(), "pro", judge.threshold("normal"), random.Random(1))
