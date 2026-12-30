@@ -201,7 +201,7 @@ input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb,
 .team-head .score { margin-left: auto; font-size: 1.3rem; font-weight: 600; padding-right: 12px; }
 .team-head.out { opacity: .45; text-decoration: line-through; }
 .pl.in-team { border-left: 4px solid var(--team); }
-.pl.in-team .meta .lives { display: none; }
+.pl.in-team.shared .meta .lives { display: none; }
 .team-row { border-left: 5px solid var(--team) !important; }
 
 .bot-panel { padding: 20px; display: grid; gap: 14px; }

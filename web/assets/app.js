@@ -163,7 +163,8 @@ function renderLobby() {
   $("#teamBoard").hidden = !teams;
   $("#teamHint").hidden = !teams;
   $("#teamsSetting").hidden = !teams;
-  $("#livesLabel").textContent = teams ? "Lives per team" : "Lives";
+  $("#lifePoolSetting").hidden = !teams;
+  $("#livesLabel").textContent = !teams ? "Lives" : st.settings.lifePool === "team" ? "Lives per team" : "Lives per player";
   if (teams) renderTeamBoard(host, isNew);
   else $("#seatList").innerHTML = seats.join("");
   st.players.forEach(p => S.seenSeats.add(p.id));
@@ -377,13 +378,14 @@ function renderGame(prev) {
       <span class="score">${p.score}</span>
     </li>`;
   if (st.settings.mode === "teams") {
+    const shared = st.settings.lifePool === "team";
     $("#players").innerHTML = st.teams.filter(t => t.players.length).map(t => `
       <li class="team-head ${t.lives <= 0 ? "out" : ""}" style="--team: var(--team${t.team})">
         <span class="swatch"></span><b>${esc(t.name)}</b>
-        <span class="lives">${Array.from({ length: st.settings.lives }, (_, i) => `<i class="${i < t.lives ? "" : "gone"}"></i>`).join("")}</span>
+        ${shared ? `<span class="lives">${Array.from({ length: st.settings.lives }, (_, i) => `<i class="${i < t.lives ? "" : "gone"}"></i>`).join("")}</span>` : ""}
         <span class="score">${t.score}</span>
       </li>
-      ${t.players.map(player).filter(Boolean).map(p => plRow(p).replace('class="pl ', `style="--team: var(--team${t.team})" class="pl in-team ${t.lives <= 0 ? "out " : ""}`)).join("")}`).join("");
+      ${t.players.map(player).filter(Boolean).map(p => plRow(p).replace('class="pl ', `style="--team: var(--team${t.team})" class="pl in-team ${shared ? "shared " : ""}${shared && t.lives <= 0 ? "out " : ""}`)).join("")}`).join("");
   } else {
     $("#players").innerHTML = st.players.map(plRow).join("");
   }

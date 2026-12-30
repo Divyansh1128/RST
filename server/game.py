@@ -10,9 +10,11 @@ Rules
   same word. Lose every life and you are out; the last player standing wins.
 * Each accepted word scores 10 points plus up to 5 for answering fast. If the
   host ends the game early, the leader on points wins (ties: lives, then misses).
-* Team mode: 2-4 teams share a pool of lives each. Turns go round-robin over the
-  teams still alive and each team rotates through its own members, so every team
-  gets the same number of turns however uneven the sizes. Last team standing (or
+* Team mode: 2-4 teams. Lives are per player (a player with none left sits out and
+  the team plays on until all its members are out) or one pool shared by the team.
+  Turns go round-robin over the teams still alive and each team rotates through its
+  members still in, so every team gets the same number of turns however uneven the
+  sizes. Last team standing (or
   the team with most points if the host ends early) wins.
 * The clock tightens: every accepted word cuts the turn time by 4%, down to
   MIN_TURN seconds, so even perfect players eventually crack.
@@ -74,11 +76,12 @@ class Settings:
     banned: str = DEFAULT_BANNED  # three distinct lowercase letters, sorted
     mode: str = "solo"  # solo | teams
     teams: int = 2      # number of teams in team mode (2-4)
+    life_pool: str = "player"  # team mode: "player" (own lives) | "team" (shared pool)
 
     def public(self) -> dict:
         return {"turnSeconds": self.turn_seconds, "lives": self.lives,
                 "strictness": self.strictness, "banned": self.banned,
-                "mode": self.mode, "teams": self.teams}
+                "mode": self.mode, "teams": self.teams, "lifePool": self.life_pool}
 
 
 @dataclass
@@ -116,7 +119,7 @@ class Room:
         self.ended_by: str | None = None  # "last" (one survivor) | "host" (ended early)
         self.paused = False  # every human dropped mid-game; resumes when one returns
         # Team mode state
-        self.team_lives: dict[int, int] = {}
+        self.team_lives: dict[int, int] = {}  # shared pools; unused with per-player lives
         self.team_ptr: dict[int, int] = {}   # next member to play, per team
         self.winner_team: int | None = None
         self._timer: asyncio.Task | None = None
@@ -223,14 +226,23 @@ class Room:
             raise GameError("No such team.")
         p.team = team
 
+    @property
+    def shared_lives(self) -> bool:
+        return self.teams_mode and self.settings.life_pool == "team"
+
     def is_alive(self, p: Player) -> bool:
-        if self.teams_mode:
+        if self.shared_lives:
             return self.team_lives.get(p.team, 0) > 0
         return p.lives > 0
 
+    def lives_left(self, team: int) -> int:
+        if self.shared_lives:
+            return self.team_lives.get(team, self.settings.lives)
+        return sum(p.lives for p in self.members(team))
+
     def _lose_life(self, p: Player):
         p.misses += 1
-        if self.teams_mode:
+        if self.shared_lives:
             self.team_lives[p.team] -= 1
         else:
             p.lives -= 1
@@ -240,7 +252,7 @@ class Room:
 
     def team_stats(self, t: int) -> dict:
         ms = self.members(t)
-        return {"team": t, "name": TEAM_NAMES[t], "lives": self.team_lives.get(t, self.settings.lives),
+        return {"team": t, "name": TEAM_NAMES[t], "lives": self.lives_left(t),
                 "score": sum(p.score for p in ms), "misses": sum(p.misses for p in ms),
                 "players": [p.id for p in ms]}
 
@@ -269,6 +281,8 @@ class Room:
             s.strictness = data["strictness"]
         if data.get("mode") in ("solo", "teams"):
             s.mode = data["mode"]
+        if data.get("lifePool") in ("player", "team"):
+            s.life_pool = data["lifePool"]
         if "teams" in data:
             s.teams = int(min(len(TEAM_NAMES), max(2, int(data["teams"]))))
         if s.mode == "teams":
@@ -313,7 +327,7 @@ class Room:
         self.used.add(self.model.normalize(seed))
         if self.teams_mode:
             teams = self.active_teams()
-            self.team_lives = {t: self.settings.lives for t in teams}
+            self.team_lives = {t: self.settings.lives for t in teams} if self.shared_lives else {}
             self.team_ptr = {t: random.randrange(len(self.members(t))) for t in teams}
             self._set_team_turn(random.choice(teams))
         else:
@@ -374,6 +388,8 @@ class Room:
 
     def _set_team_turn(self, team: int):
         ms = self.members(team)
+        while not self.is_alive(ms[self.team_ptr[team] % len(ms)]):
+            self.team_ptr[team] += 1  # skip members who are out
         self.turn_idx = self.players.index(ms[self.team_ptr[team] % len(ms)])
         self.team_ptr[team] += 1
 
@@ -386,7 +402,7 @@ class Room:
 
     async def _advance(self, last_move: Move):
         if self.teams_mode:
-            alive_teams = [t for t in self.active_teams() if self.team_lives[t] > 0]
+            alive_teams = [t for t in self.active_teams() if self.lives_left(t) > 0]
             if len(alive_teams) <= 1:
                 self.winner_team = alive_teams[0] if alive_teams else None
                 return await self._game_over(last_move)
@@ -394,7 +410,7 @@ class Room:
             order = self.active_teams()
             i = order.index(cur_team)
             nxt = next(order[(i + k) % len(order)] for k in range(1, len(order) + 1)
-                       if self.team_lives[order[(i + k) % len(order)]] > 0)
+                       if order[(i + k) % len(order)] in alive_teams)
             self._set_team_turn(nxt)
         else:
             alive = [p for p in self.players if self.is_alive(p)]
@@ -438,7 +454,7 @@ class Room:
         """Final order. A survivor of a played-out game comes first; otherwise points,
         then lives left, then fewer misses. In team mode, players are grouped by
         their team's rank."""
-        if self.teams_mode and self.team_lives:
+        if self.teams_mode:
             rank = {t: i for i, t in enumerate(self.team_standings())}
             return sorted(self.players, key=lambda p: (rank.get(p.team, 99), -p.score, p.misses))
         def key(p):

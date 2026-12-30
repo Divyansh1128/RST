@@ -296,7 +296,7 @@ def test_team_turns_alternate_and_rotate_members_even_when_uneven():
 def test_team_lives_are_shared_and_last_team_wins():
     async def go():
         room, ps = make_team_room([2, 2])
-        room.update_settings({"lives": 2})
+        room.update_settings({"lives": 2, "lifePool": "team"})
         await room.start()
         losing_team = room.current.team
         while room.phase == "playing":
@@ -309,6 +309,45 @@ def test_team_lives_are_shared_and_last_team_wins():
         assert room.team_lives[losing_team] == 0
         assert sum(p.misses for p in room.members(losing_team)) == 2   # 2 shared lives
         assert room.team_standings()[0] == 1 - losing_team
+    run(go())
+
+
+def test_per_player_lives_in_teams():
+    async def go():
+        room, ps = make_team_room([1, 3])
+        room.update_settings({"lives": 2})
+        assert room.settings.life_pool == "player"
+        await room.start()
+        assert room.team_stats(1)["lives"] == 6
+        turns = []
+        while room.phase == "playing":
+            cur = room.current
+            assert cur.lives > 0                                   # nobody out gets a turn
+            turns.append(cur.team)
+            if cur.team == 1:
+                await room.submit(cur.id, "piano")                 # miss
+            else:
+                room._cancel_tasks(); await room._advance(room.chain[-1])
+        assert all(x != y for x, y in zip(turns, turns[1:]))       # teams still alternate
+        assert turns.count(1) == 6                                 # team lasts until all are out
+        assert all(p.lives == 0 and p.misses == 2 for p in room.members(1))
+        assert ps[0].lives == 2 and room.winner_team == 0
+        assert room.standings()[0] is ps[0]
+    run(go())
+
+
+def test_player_out_sits_while_teammates_play_on():
+    async def go():
+        room, ps = make_team_room([2, 2])
+        room.update_settings({"lives": 1})
+        await room.start()
+        out = room.current
+        await room.submit(out.id, "piano")
+        assert room.phase == "playing" and not room.is_alive(out)
+        for _ in range(8):
+            assert room.current is not out
+            room._cancel_tasks(); await room._advance(room.chain[-1])
+        room._cancel_tasks()
     run(go())
 
 
@@ -327,7 +366,7 @@ def test_empty_teams_are_skipped_but_need_two_teams():
     async def go():
         room, ps = make_team_room([2, 0, 1])
         await room.start()
-        assert set(room.team_lives) == {0, 2}
+        assert room.active_teams() == [0, 2]
         room._cancel_tasks()
         solo, _ = make_team_room([2, 0])
         with pytest.raises(GameError):
