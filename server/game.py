@@ -356,8 +356,11 @@ class Room:
         cur = self.current
         if cur is None or cur.id != pid:
             raise GameError("Not your turn.")
-        word = (raw or "").strip().lower()
+        typed = (raw or "").strip().lower()
+        word = self.model.resolve(typed)
         ok, reason, score = self.validate(word)
+        if ok and typed[0] in self.settings.banned:  # "tom cruise" still starts with T
+            ok, reason, score = False, f"starts with {typed[0].upper()}", None
         move = Move(player_id=pid, word=word or "…", ok=ok, reason=reason, score=score)
         self._record(move)
         if ok:

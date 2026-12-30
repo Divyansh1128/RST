@@ -1,9 +1,11 @@
 import asyncio
 
+import numpy as np
 import pytest
 
 from server.bots import PROFILES, choose_word
 from server.game import MAX_PLAYERS, GameError, Room
+from server.people import Person, link_pairs, load_people, name_vectors
 
 LINKS = {("ocean", "wave"), ("wave", "hello"), ("wave", "surf"), ("wave", "water"),
          ("ocean", "water"), ("hello", "goodbye"), ("ocean", "blue"), ("ocean", "surf")}
@@ -16,6 +18,7 @@ class FakeModel:
     def in_vocab(self, w): return w in self.index
     def normalize(self, w): return {"waters": "water"}.get(w, w)
     def threshold(self, s): return 0.5
+    def resolve(self, text): return {"big wave": "wave", "the ocean": "ocean"}.get(text, text)
     def random_seed_word(self, banned="rst"): return "ocean"
     def banned_share(self, banned): return 0.1
 
@@ -402,3 +405,33 @@ def test_set_team_validation():
     room.update_settings({"mode": "solo"})
     with pytest.raises(GameError):
         room.set_team(ps[0].id, 1)
+
+
+def test_full_names_count_as_the_short_name_and_keep_the_letter_rule():
+    async def go():
+        room, *_ = make_room()
+        await room.start()
+        await room.submit(room.current.id, "Big Wave")
+        assert room.last_word == "wave" and room.history[-1].ok
+        room.used.discard("ocean")
+        await room.submit(room.current.id, "the ocean")  # allowed word, banned first letter
+        assert not room.history[-1].ok and room.history[-1].reason == "starts with T"
+    run(go())
+
+
+def test_people_file_is_well_formed():
+    people = load_people()
+    names = [p.name for p in people]
+    aliases = [a for p in people for a in p.aliases]
+    assert len(names) == len(set(names)) and len(aliases) == len(set(aliases))
+    assert not set(names) & set(aliases)
+    assert all(n.isalpha() and n == n.lower() for n in names)
+    assert all(p.own + p.shared and all(w.isalpha() and w == w.lower() for w in p.own + p.shared) for p in people)
+
+
+def test_new_names_link_to_their_words_and_group():
+    people = [Person("ann", "g", ["film"], ["star"]), Person("bob", "g", ["moon"], ["star"])]
+    index = {"film": 0, "star": 1, "moon": 2, "ann": 3, "bob": 4}
+    assert {tuple(p) for p in link_pairs(people, index).tolist()} == {(3, 0), (3, 1), (4, 2), (4, 1), (3, 4)}
+    rows = name_vectors(np.eye(3, dtype=np.float16), people, index)
+    assert np.allclose(np.linalg.norm(rows, axis=1), 1, atol=1e-2) and rows[0, 0] > rows[0, 1] > rows[0, 2] == 0

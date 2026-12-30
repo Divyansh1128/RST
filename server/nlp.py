@@ -28,7 +28,12 @@ from pathlib import Path
 
 import numpy as np
 
+from .people import link_pairs, load_people, name_vectors
+
 DEFAULT_BANNED = "rst"  # rooms can pick any three letters; this is the classic set
+# Averaged vectors sit close to everything. This brings unlisted links with an added name back
+# to the ~4% random-pair acceptance that ordinary words have on Normal (20% without it).
+NEW_NAME_PENALTY = 0.2
 KNOWN_PAIR_PROB = 0.95  # attested associations pass even the strict threshold
 
 
@@ -43,12 +48,30 @@ class AssociationModel:
         vocab = json.loads((d / "vocab.json").read_text())
         self.words: list[str] = vocab["words"]
         self.index = {w: i for i, w in enumerate(self.words)}
+        people = load_people()
+        unseen = [p for p in people if p.name not in self.index]
+        known_words = dict(self.index)  # vectors for new names are built from trained words only
+        self.trained = len(self.words)  # rows from here on are added names
+        for p in unseen:
+            self.index[p.name] = len(self.words)
+            self.words.append(p.name)
+        self.full_names = {a: p.name for p in people for a in p.aliases}
+        self.people = {p.name: p for p in people}
         self.lemma: dict[str, str] = vocab.get("lemma", {})
         self.playable = np.asarray(vocab.get("playable", [1] * len(self.words)), dtype=bool)
+        # AI players answer names but don't bring up the added ones themselves.
+        self.playable = np.concatenate([self.playable, np.zeros(len(unseen), dtype=bool)])
         self.seeds = [w for w in vocab.get("seeds", []) if w in self.index
                       and self.lemma.get(w, w) == w]  # "hat", not "hats"
-        self.E = np.load(d / "emb.npy").astype(np.float32)
-        load = lambda name: np.load(d / name).astype(np.float32) if (d / name).exists() else self.E
+
+        def read(name: str) -> np.ndarray:
+            M = np.load(d / name)
+            if unseen:
+                M = np.concatenate([M, name_vectors(M, unseen, known_words)])
+            return M.astype(np.float32)
+
+        self.E = read("emb.npy")
+        load = lambda name: read(name) if (d / name).exists() else self.E
         self.Z, self.Q, self.K = load("z.npy"), load("q.npy"), load("k.npy")
         self.first = np.array([ord(w[0]) - 97 for w in self.words], dtype=np.int8)  # a=0 .. z=25
         self.judge = None
@@ -64,11 +87,13 @@ class AssociationModel:
         self.letter_share = np.bincount(self.first[common], minlength=26)[:26] / max(1, len(common))
         # Known pairs as sorted int64 keys a*N+b (both directions) for vectorised lookup.
         n = len(self.words)
-        self.known = np.zeros(0, dtype=np.int64)
+        kp = link_pairs(people, self.index)
         if (d / "known_pairs.npy").exists():
-            kp = np.load(d / "known_pairs.npy").astype(np.int64)
-            self.known = np.unique(np.concatenate([kp[:, 0] * n + kp[:, 1], kp[:, 1] * n + kp[:, 0]]))
+            kp = np.concatenate([np.load(d / "known_pairs.npy").astype(np.int64), kp])
+        self.known = np.unique(np.concatenate([kp[:, 0] * n + kp[:, 1], kp[:, 1] * n + kp[:, 0]]))
         self.hub = np.load(d / "hub.npy").astype(np.float32) if (d / "hub.npy").exists() else None
+        if self.hub is not None:
+            self.hub = np.concatenate([self.hub, np.full(len(unseen), np.median(self.hub), np.float32)])
         self.hub_beta = float(self.meta.get("hub", {}).get("beta", 0.0))
         self.platt = self.meta.get("platt") or self.meta.get("cosine_calib", [8.0, -3.0])
         self._thr = self.meta["thresholds"]
@@ -79,6 +104,11 @@ class AssociationModel:
 
     def normalize(self, w: str) -> str:
         return self.lemma.get(w, w)
+
+    def resolve(self, text: str) -> str:
+        """A listed person's full name or nickname -> the word the game uses for them."""
+        text = " ".join(text.replace(".", " ").split())
+        return self.full_names.get(text, text)
 
     def threshold(self, strictness: str) -> float:
         return float(self._thr.get(strictness, self._thr["normal"]))
@@ -106,6 +136,7 @@ class AssociationModel:
         p = self._pair_prob(np.full(len(js), i), js)
         if self.hub is not None:
             p = np.clip(p - self.hub_beta * self.hub[js], 0.0, 1.0)
+        p = np.where((i >= self.trained) | (js >= self.trained), np.maximum(p - NEW_NAME_PENALTY, 0.0), p)
         return np.where(self._is_known(i, js), np.maximum(p, KNOWN_PAIR_PROB), p)
 
     def _is_known(self, i: int, js: np.ndarray) -> np.ndarray:
@@ -154,6 +185,11 @@ class AssociationModel:
         top = top[np.isfinite(sims[top])]
         top = self.play_idx[top[np.argsort(-sims[top])]]
         top = top[top != i]
+        if prev in self.people:  # after a name, think of what the person is known for first
+            p = self.people[prev]
+            told = [self.index[w] for w in p.own + p.shared if w in self.index and w != prev]
+            told = [j for j in told if self.playable[j] and (allow_forbidden or self.words[j][0] not in banned)]
+            top = np.array(list(dict.fromkeys(told + top.tolist())), dtype=np.int64)
         probs = self._score(i, top)
         prev_norm = self.normalize(prev)
         out, seen = [], set()

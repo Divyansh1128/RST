@@ -1,0 +1,281 @@
+# Famous people the judge should know. Loaded by server/people.py at startup; no retraining needed.
+#
+#   [group] words that fit everyone in the group
+#   name; full name; other spelling: words that fit this person
+#
+# The first name on a line is the word shown in the game. People in one group also link to each other.
+
+[footballers] football footballer soccer player goal striker sport ball team kick athlete stadium
+messi; lionel messi; leo messi: argentina barcelona miami paris captain legend dribble
+maradona; diego maradona: argentina naples hand legend captain
+ronaldo; cristiano ronaldo: portugal madrid manchester brazil header legend
+pele: brazil santos legend king
+neymar; neymar junior: brazil barcelona paris santos
+mbappe; kylian mbappe: france paris madrid speed
+beckham; david beckham: england manchester madrid free miami
+zidane; zinedine zidane: france madrid header coach
+ronaldinho: brazil barcelona smile trick
+haaland; erling haaland: norway manchester giant
+modric; luka modric: croatia madrid midfield
+iniesta; andres iniesta: spain barcelona midfield
+xavi; xavi hernandez: spain barcelona midfield coach
+lewandowski; robert lewandowski: poland munich barcelona
+benzema; karim benzema: france madrid
+salah; mohamed salah; mo salah: egypt liverpool
+kane; harry kane: england tottenham munich captain
+rooney; wayne rooney: england manchester
+henry; thierry henry: france arsenal
+buffon; gianluigi buffon: italy goalkeeper
+neuer; manuel neuer: germany goalkeeper munich
+bellingham; jude bellingham: england madrid midfield
+yamal; lamine yamal: spain barcelona young
+kaka: brazil milan madrid
+cruyff; johan cruyff: netherlands barcelona turn
+suarez; luis suarez: uruguay barcelona bite
+drogba; didier drogba: ivory chelsea
+chhetri; sunil chhetri: india captain
+
+[cricketers] cricket cricketer batsman bowler bat wicket sport player match innings team century
+kohli; virat kohli: india delhi captain bangalore king
+dhoni; mahendra singh dhoni; ms dhoni: india captain helicopter chennai keeper
+tendulkar; sachin tendulkar: india mumbai legend master
+rohit; rohit sharma: india mumbai captain
+bumrah; jasprit bumrah: india mumbai yorker
+gavaskar; sunil gavaskar: india mumbai legend
+dravid; rahul dravid: india wall coach
+ganguly; sourav ganguly: india captain
+sehwag; virender sehwag: india delhi
+yuvraj; yuvraj singh: india six
+pant; rishabh pant: india delhi keeper
+jadeja; ravindra jadeja: india spin
+gill; shubman gill: india
+warne; shane warne: australia spin legend
+ponting; ricky ponting: australia captain
+bradman; don bradman; donald bradman: australia legend average
+lara; brian lara: trinidad legend
+gayle; chris gayle: jamaica six
+akram; wasim akram: pakistan swing
+imran; imran khan: pakistan captain politician
+stokes; ben stokes: england captain
+root; joe root: england
+mithali; mithali raj: india women captain
+mandhana; smriti mandhana: india women
+
+[athletes] athlete sport champion medal winner star
+bolt; usain bolt: jamaica sprint fast running lightning olympics
+federer; roger federer: tennis racket switzerland court wimbledon
+nadal; rafael nadal: tennis racket spain clay
+djokovic; novak djokovic: tennis racket serbia
+williams; serena williams; venus williams: tennis racket sister
+sharapova; maria sharapova: tennis racket russia
+sania; sania mirza: tennis racket india
+jordan; michael jordan: basketball chicago dunk shoe nike
+lebron; lebron james: basketball lakers dunk king
+kobe; kobe bryant: basketball lakers
+curry; stephen curry; steph curry: basketball
+ali; muhammad ali: boxing boxer punch ring butterfly
+tyson; mike tyson: boxing boxer punch ear
+phelps; michael phelps: swimming swimmer pool olympics
+woods; tiger woods: golf club
+hamilton; lewis hamilton: racing driver car mercedes
+schumacher; michael schumacher: racing driver car ferrari germany
+verstappen; max verstappen: racing driver car
+sindhu; pv sindhu: badminton india
+nehwal; saina nehwal: badminton india
+neeraj; neeraj chopra: javelin india olympics
+kom; mary kom: boxing boxer india
+biles; simone biles: gymnastics olympics
+
+[hollywood] actor actress movie film hollywood star cinema oscar celebrity role scene director
+dicaprio; leonardo dicaprio: titanic inception wolf ship
+cruise; tom cruise: mission impossible pilot
+hanks; tom hanks: forrest chocolate
+pitt; brad pitt: troy fight handsome
+depp; johnny depp: pirate captain scissors
+smith; will smith: alien slap rapper
+reeves; keanu reeves: matrix
+stallone; sylvester stallone: boxing rocky rambo
+schwarzenegger; arnold schwarzenegger: terminator muscle governor
+eastwood; clint eastwood: western cowboy
+brando; marlon brando: godfather mafia
+pacino; al pacino: godfather mafia
+deniro; robert de niro; robert deniro: taxi mafia
+nicholson; jack nicholson: shining joker
+freeman; morgan freeman: voice god
+washington; denzel washington: training
+downey; robert downey; robert downey jr: iron marvel hero detective
+evans; chris evans: captain marvel hero shield
+hemsworth; chris hemsworth: thor marvel hero hammer
+damon; matt damon: bourne mars
+affleck; ben affleck: batman
+bale; christian bale: batman
+ledger; heath ledger: joker
+clooney; george clooney: batman ocean
+ford; harrison ford: indiana
+craig; daniel craig: bond spy
+connery; sean connery: bond spy scotland
+carrey; jim carrey: mask comedy funny
+chaplin; charlie chaplin: silent comedy funny hat
+chan; jackie chan: kung martial fight stunt
+lee; bruce lee: kung martial fight dragon
+radcliffe; daniel radcliffe: potter wizard magic
+gosling; ryan gosling: barbie driver
+reynolds; ryan reynolds: marvel hero
+murphy; cillian murphy: bomb ireland
+chalamet; timothee chalamet: dune chocolate
+phoenix; joaquin phoenix: joker
+winslet; kate winslet: titanic ship
+jolie; angelina jolie: tomb beautiful lips
+monroe; marilyn monroe: blonde beautiful dress
+hepburn; audrey hepburn: breakfast elegant beautiful
+roberts; julia roberts: pretty smile
+streep; meryl streep: devil
+johansson; scarlett johansson: widow marvel hero
+lawrence; jennifer lawrence: hunger
+stone; emma stone: spider
+watson; emma watson: potter witch magic
+robbie; margot robbie: barbie doll
+portman; natalie portman: swan
+kidman; nicole kidman: australia
+aniston; jennifer aniston: friends
+lopez; jennifer lopez: singer dance
+bullock; sandra bullock: speed gravity
+berry; halle berry: cat
+hathaway; anne hathaway: devil princess
+gadot; gal gadot: wonder hero
+theron; charlize theron: monster
+knightley; keira knightley: pirate
+zendaya: spider dune
+spielberg; steven spielberg: shark dinosaur alien
+nolan; christopher nolan: inception batman bomb
+tarantino; quentin tarantino: pulp violence
+hitchcock; alfred hitchcock: psycho birds horror suspense
+
+[bollywood] actor actress movie film bollywood india star cinema celebrity role hero mumbai dance
+shahrukh; shah rukh khan; shahrukh khan; srk: king romance delhi
+salman; salman khan: tiger muscle
+aamir; aamir khan: wrestling
+khan: king tiger
+amitabh; amitabh bachchan: legend voice quiz tall
+bachchan; abhishek bachchan: legend voice
+akshay; akshay kumar: comedy stunt
+hrithik; hrithik roshan: handsome
+ranbir; ranbir kapoor: animal
+ranveer; ranveer singh: energy
+kapoor; raj kapoor: family
+devgan; ajay devgan; ajay devgn; devgn: action
+dharmendra: legend
+rajinikanth: chennai legend style robot
+prabhas: giant
+kamal; kamal haasan: legend
+irrfan; irrfan khan: lunchbox
+nawazuddin; nawazuddin siddiqui: gangster
+varun; varun dhawan: comedy
+sushant; sushant singh rajput: space
+shahid; shahid kapoor: doctor
+deepika; deepika padukone: beautiful badminton
+padukone; prakash padukone: badminton
+aishwarya; aishwarya rai: beautiful eyes model
+priyanka; priyanka chopra: beautiful model
+katrina; katrina kaif: hurricane beautiful
+kareena; kareena kapoor: beautiful
+alia; alia bhatt: beautiful
+kajol: romance
+madhuri; madhuri dixit: smile beautiful
+sridevi: legend beautiful
+rekha: beautiful legend
+anushka; anushka sharma: beautiful
+kangana; kangana ranaut: queen politician
+vidya; vidya balan: beautiful
+hema; hema malini: beautiful legend
+shraddha; shraddha kapoor: beautiful
+kiara; kiara advani: beautiful
+rashmika; rashmika mandanna: beautiful
+
+[musicians] music singer song musician concert pop star voice band album celebrity
+jackson; michael jackson: thriller dance king
+swift; taylor swift: country guitar fast
+beyonce: queen dance
+rihanna: umbrella diamond
+madonna: virgin dance
+adele: hello london
+bieber; justin bieber: baby canada
+eminem: rap rapper detroit
+drake: rap rapper canada
+presley; elvis presley: rock king
+elvis: rock king
+lennon; john lennon: beatles imagine liverpool
+mccartney; paul mccartney: beatles liverpool
+mercury; freddie mercury: queen planet
+bowie; david bowie: space
+dylan; bob dylan: guitar folk poet
+marley; bob marley: reggae jamaica
+hendrix; jimi hendrix: guitar rock
+sheeran; ed sheeran: guitar shape
+shakira: hips dance colombia
+gaga; lady gaga: poker lady
+mozart; wolfgang amadeus mozart: composer piano opera classical genius austria
+beethoven; ludwig van beethoven: composer piano symphony deaf classical germany
+bach; johann sebastian bach: composer organ classical germany
+arijit; arijit singh: india bollywood romance
+lata; lata mangeshkar: india bollywood legend
+rahman; ar rahman: india composer bollywood oscar
+
+[scientists] scientist science genius discovery theory research nobel laboratory
+einstein; albert einstein: relativity physics energy hair atom bomb
+newton; isaac newton: gravity apple physics law
+hawking; stephen hawking: black universe wheelchair physics
+curie; marie curie: radium radiation chemistry
+darwin; charles darwin: evolution monkey nature
+tesla; nikola tesla: electricity coil car
+edison; thomas edison: bulb electricity light inventor
+galileo; galileo galilei: telescope planet astronomy italy
+turing; alan turing: computer code machine
+kalam; abdul kalam: india president missile rocket
+raman; cv raman: india light physics
+ramanujan; srinivasa ramanujan: india mathematics number
+oppenheimer; robert oppenheimer: bomb atom physics
+
+[leaders] leader politician president politics power history famous speech government
+gandhi; mahatma gandhi: india peace freedom salt glasses
+nehru; jawaharlal nehru: india minister children rose
+modi; narendra modi: india minister
+ambedkar; br ambedkar: india constitution law
+obama; barack obama: america
+trump; donald trump: america tower wall hair
+biden; joe biden: america old
+lincoln; abraham lincoln: america hat slavery beard
+kennedy; john f kennedy; john kennedy: america
+churchill; winston churchill: britain war cigar minister
+thatcher; margaret thatcher: britain iron minister
+mandela; nelson mandela: africa freedom prison peace
+putin; vladimir putin: russia
+stalin; joseph stalin: russia dictator
+hitler; adolf hitler: germany war dictator evil
+napoleon; napoleon bonaparte: france emperor war short
+caesar; julius caesar: rome emperor salad
+cleopatra: egypt queen snake beautiful
+
+[tycoons] rich billionaire business money company founder wealth technology
+musk; elon musk: tesla rocket car mars twitter
+gates; bill gates: microsoft computer software windows
+jobs; steve jobs: apple phone computer
+bezos; jeff bezos: amazon
+zuckerberg; mark zuckerberg: facebook
+buffett; warren buffett: investment stock
+ambani; mukesh ambani: india oil wedding
+tata; ratan tata: india car steel
+adani; gautam adani: india port
+
+[creators] famous book writer author art creative
+shakespeare; william shakespeare: play drama poet hamlet theatre romeo england
+rowling; jk rowling: potter wizard magic
+tagore; rabindranath tagore: india poet poem nobel
+dickens; charles dickens: novel christmas orphan
+tolkien; jrr tolkien: ring hobbit fantasy
+austen; jane austen: novel pride romance
+picasso; pablo picasso: painter painting artist spain
+vinci; leonardo da vinci; da vinci: painter painting artist italy inventor
+gogh; vincent van gogh; van gogh: painter painting artist ear sunflower
+michelangelo: painter sculptor artist ceiling italy
+disney; walt disney: cartoon mouse animation castle

@@ -81,6 +81,10 @@ Serving is numpy-only (`server/nlp.py`): ~2 ms per bot move on a laptop CPU.
 `scripts/build_baseline.py` builds untrained GloVe-cosine artifacts, used both as a dev fallback
 and as the baseline the trained model is compared against.
 
+Famous names (footballers, cricketers, actors, musicians and so on) live in `server/people.txt`,
+one line per person with the words that go with them. The server reads it at startup, so adding
+someone needs a restart but no retraining. Full names work too: "Lionel Messi" plays as "messi".
+
 ## Layout
 
 ```

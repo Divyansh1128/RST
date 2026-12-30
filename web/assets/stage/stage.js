@@ -23,7 +23,7 @@ export class Stage {
   static supported() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2")); } catch { return false; } }
 
   constructor(canvas, { calm = false, onEvent = () => {} } = {}) {
-    this.canvas = canvas; this.calm = calm; this.onEvent = onEvent; this.actors = new Map(); this.demo = [];
+    this.canvas = canvas; this.calm = calm; this.onEvent = onEvent; this.actors = new Map(); this.leaving = new Set(); this.demo = [];
     const mobile = matchMedia("(pointer: coarse)").matches; this.q = mobile ? 1 : 2; this.mobile = mobile;
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -68,7 +68,17 @@ export class Stage {
   _near(a) { return clamp(1 - Math.abs(a.pos.x - this.focus.x) / 26); }
   _prune(players) { const ids = new Set(players.map(p => p.id)); for (const [id, a] of this.actors) if (!ids.has(id)) { a.dispose(); this.actors.delete(id); } }
 
+  /** On the platform, anyone removed walks back out the way they came in. */
+  _walkOut(players) {
+    const ids = new Set(players.map(p => p.id));
+    for (const [id, a] of this.actors) if (!ids.has(id)) {
+      this.actors.delete(id); a.clear(); a.play("walkTo", -(this.lobbyWidth || 0) / 2 - 8, a.pos.z + .9, -PI / 2); this.leaving.add(a);
+    }
+  }
+  _endLeaving() { this.leaving.forEach(a => a.dispose()); this.leaving.clear(); }
+
   home() {
+    this._endLeaving();
     for (const a of this.actors.values()) a.dispose(); this.actors.clear();
     if (!this.demo.length) this.demo = [0, 1, 3].map((l, i) => { const a = new Actor(l, [1, 3, 5][i], l * 1.37 + .4); a.homeOnRoof(1); a.next = 2.5 + i * 2.6; this.scene.add(a.root); return a; });
     this.mode = "home"; this.world.platform.visible = false; this.speed = this.speed || 26; this.speedTo = 30; this.dawnTo = 0; this.dawn = 0; this.active = null; this.cut();
@@ -76,7 +86,7 @@ export class Stage {
   _endDemo() { this.demo.forEach(a => a.dispose()); this.demo = []; }
 
   lobby(players, instant) {
-    this._endDemo(); this._prune(players);
+    this._endDemo(); if (this.mode === "platform" && !this.calm) this._walkOut(players); else { this._endLeaving(); this._prune(players); }
     if (this.mode !== "platform") { this.mode = "platform"; this.speed = this.speedTo = 0; this.dawn = this.dawnTo = 0; this.alarm = 0; this.world.parkPlatform(); this.focus.set(0, 0, 0); this.train.setFocus(0); for (const a of this.actors.values()) a.fresh = true; this.active = null; this.cut(); }
     const order = [...players].sort((a, b) => (a.team ?? 0) - (b.team ?? 0)), gaps = order.map((p, i) => order.slice(1, i + 1).filter((q, j) => q.team !== order[j].team).length), W = (order.length - 1) * 1.3 + gaps.at(-1) * .7;
     order.forEach((p, i) => {
@@ -89,7 +99,7 @@ export class Stage {
 
   /** Put everyone on the roof where the server says they are. `depart` plays the start sequence. */
   board(players, { depart = false } = {}) {
-    this._endDemo(); this._prune(players); this.mode = "roof"; this.dawn = this.dawnTo = 0; this.speedTo = this.calm ? 20 : 30;
+    this._endDemo(); this._endLeaving(); this._prune(players); this.mode = "roof"; this.dawn = this.dawnTo = 0; this.speedTo = this.calm ? 20 : 30;
     for (const p of players) { const a = this._actor(p); a.fresh = false; a.homeOnRoof(p.words); if (p.gone) a.vanish(); else if (depart) { a.root.visible = false; a.play("respawn"); } }
     if (depart) { this.world.canopy.visible = false; this.shoot("wide", 1.5); } else { this.speed = this.speedTo; this.world.platform.visible = false; this.cut(); }
   }
@@ -127,7 +137,8 @@ export class Stage {
     this.speed = damp(this.speed, this.speedTo, this.speedTo > this.speed ? .75 : .5, dt); this.dawn = damp(this.dawn, this.dawnTo, .32, dt); if (this.dawnTo) this.dawn = min(1, this.dawn + dt * .05);
     const wind = clamp(this.speed / 28);
     if (this.mode === "home") this._demo(dt);
-    for (const a of [...this.actors.values(), ...this.demo]) a.update(dt, { wind, sway: i => this.train.sway(i, this.t, this.speed) });
+    for (const a of [...this.actors.values(), ...this.demo, ...this.leaving]) a.update(dt, { wind, sway: i => this.train.sway(i, this.t, this.speed) });
+    for (const a of this.leaving) if (!a.busy) { a.dispose(); this.leaving.delete(a); }
     this._camera(dt);
     this.train.setFocus(this.focus.x / COACH.PITCH); this.train.update(this.t, this.speed, this.alarm);
     this.world.update(dt, { speed: this.speed, focusX: this.focus.x, camera: this.cam, alarm: this.alarm, dawn: this.dawn, calm: this.calm });
@@ -165,4 +176,4 @@ export class Stage {
     if (this.acc > 3) { const fps = this.frames / this.acc; this.fps = fps; this.acc = this.frames = 0; if (this.settled && fps < (this.mobile ? 34 : 45) && this.q > 0) { this.slow = (this.slow || 0) + 1; if (this.slow >= 2) { this.slow = 0; if (this.before && fps < this.before * 1.12) { this.q++; this.auto = false; } else { this.before = fps; this.q--; } this._quality(); this.settled = false; return; } } else this.slow = 0; this.settled = true; }
   }
 }
-const { min, max } = Math;
+const { min, max, PI } = Math;
